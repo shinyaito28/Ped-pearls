@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useCaseField } from '../context/CaseContext';
 import { Droplet, FlaskConical, Beaker, Snowflake } from 'lucide-react';
 import { useFluidCalc } from '../hooks/useFluidCalc';
 import { usePatient } from '../context/PatientContext';
@@ -28,8 +29,8 @@ const Stat = ({ label, value, sub, accent = 'teal' }) => (
 const FluidCard = () => {
     const { weight } = usePatient();
     const { t } = useLanguage();
-    const [currentHb, setCurrentHb] = useState(12);
-    const [targetHb, setTargetHb] = useState(8);
+    const [currentHb, setCurrentHb] = useCaseField('startHb', 12);
+    const [targetHb, setTargetHb] = useCaseField('minHb', 8);
 
     const {
         maint, formulaMaint, tbv, tbvFactor, tbvLabel, abl,
@@ -53,7 +54,7 @@ const FluidCard = () => {
                     <Stat
                         label={t('Total Blood Volume', '全血液量')}
                         value={<>{fmt(tbv)} <span className="text-sm">mL</span></>}
-                        sub={`${w} kg × ${tbvFactor} mL/kg • ${tbvLabel}`}
+                        sub={Number.isFinite(tbv) ? `${w} kg × ${tbvFactor} mL/kg • ${tbvLabel}` : t("Check age and weight", "年齢・体重を確認")}
                         accent="rose"
                     />
                 </div>
@@ -77,19 +78,19 @@ const FluidCard = () => {
                 <div className="flex gap-3 items-end mb-3">
                     <div className="flex-1">
                         <label className="text-[10px] text-fg-muted uppercase font-bold">{t('Start Hb', '開始 Hb')}</label>
-                        <input type="number" value={currentHb} onChange={e => setCurrentHb(e.target.value)}
+                        <input aria-label="Start Hb" type="number" step="any" value={currentHb} onChange={e => setCurrentHb(e.target.value)}
                             className="w-full font-bold text-lg p-1.5 border border-line rounded-lg bg-surface text-fg" />
                     </div>
                     <span className="pb-2 text-fg-muted">→</span>
                     <div className="flex-1">
                         <label className="text-[10px] text-fg-muted uppercase font-bold">{t('Min Hb', '最低 Hb')}</label>
-                        <input type="number" value={targetHb} onChange={e => setTargetHb(e.target.value)}
+                        <input aria-label="Min Hb" type="number" step="any" value={targetHb} onChange={e => setTargetHb(e.target.value)}
                             className="w-full font-bold text-lg p-1.5 border border-line rounded-lg bg-surface text-fg" />
                     </div>
                 </div>
                 <div className="flex justify-between items-center bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-3 rounded-xl text-rose-800 dark:text-rose-200 font-bold">
                     <span>{t('ABL Limit', 'ABL 上限')}</span>
-                    <span className="text-2xl">{fmt(abl)} mL</span>
+                    <span className="text-2xl">{Number.isFinite(abl) ? `${fmt(abl)} mL` : t("Check age, weight and Hb", "年齢・体重・Hbを確認")}</span>
                 </div>
                 <div className="text-[10px] text-fg-muted text-right font-mono mt-1">{t('TBV × (Start − Min) / Average Hb', 'TBV × (開始 − 最低) / 平均 Hb')}</div>
             </Card>
@@ -114,7 +115,7 @@ const FluidCard = () => {
                 </div>
             </Card>
 
-            <OrTrackerCard />
+            <div className="scroll-mt-[var(--nav-offset)]" id="section-tracker"><OrTrackerCard /></div>
 
             <Card title={t('Hypertonic (Buffered) Saline', '高張(緩衝)食塩水')} icon={<Snowflake size={18} />} accent="purple">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">

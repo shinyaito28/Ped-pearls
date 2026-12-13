@@ -3,7 +3,7 @@
 //   - Nationwide Pediatric Liver Transplant Protocol 5.4.21.docx
 //   - Organ procurement - donor care_Oct 2023.pdf
 //   - Kidney Transplant and Donor Protocols (.doc — placeholder, needs transcription)
-//   - Pre-Transplant ABO Verif.pdf (extracted empty — placeholder)
+//   - Pre-Transplant ABO Verif.pdf (2016 draft, thoracic and kidney only)
 
 const COMMON = {
     hub: 'transplant',
@@ -18,6 +18,7 @@ export const entries = [
     {
         ...COMMON,
         id: 'transplant_liver_setup',
+        source: 'NCH · Pediatric Liver Transplant Protocol · 2021-05-04',
         title: 'Liver Transplant — Pre-OR Setup + Blood Products',
         titleJa: '肝移植 — OR 前セットアップ + 血液製剤',
         shortDescription: 'Notify blood bank/lab/pharmacy/perfusion; weight-tier blood orders; line/IV plan.',
@@ -34,8 +35,8 @@ export const entries = [
                 bodyJa: '- **Blood Bank** (25391): 患者体重に応じてオーダー\n- **検査室** (25599): STAT 検体対応の必要性\n- **薬局**: 薬剤オーダー\n- **周術期テクニシャン**: 輸液ポンプを依頼\n- 困難アクセスなら IR で術前 PICC/中心静脈ラインを検討\n- 抗菌薬 + 免疫抑制薬(通常 Solumedrol)がオーダー済み + OR 内にあることを確認\n- 開始前に **ROTEM ログイン**と**ラベル印刷用 CLM アクセス**を確認',
             },
             {
-                heading: 'Blood products on hold to OR (by weight)',
-                headingJa: 'OR 持参用血液製剤(体重別)',
+                heading: 'Blood products on hold · 40 kg overlaps, confirm with Blood Bank',
+                headingJa: '体重別の製剤確保量（40 kgは区分が重複。輸血部へ確認）',
                 emphasis: 'warn',
                 body: '- **<20 kg**: 3 U PRBC, 3 U FFP, 1 U platelets\n- **20-40 kg**: 4 U PRBC, 4 U FFP, 1 U platelets\n- **40-60 kg**: 8 U PRBC, 8 U FFP, 2 U platelets\n- **>60 kg**: 10 U PRBC, 10 U FFP, 2 U platelets\n- Stay ahead **2-4 units** of PRBC and FFP — anesthesia team calls or places EPIC orders for additional products\n- Discuss cryoprecipitate with surgeon (some want it if fibrinogen <200)',
                 bodyJa: '- **<20 kg**: PRBC 3 U、FFP 3 U、血小板 1 U\n- **20-40 kg**: PRBC 4 U、FFP 4 U、血小板 1 U\n- **40-60 kg**: PRBC 8 U、FFP 8 U、血小板 2 U\n- **>60 kg**: PRBC 10 U、FFP 10 U、血小板 2 U\n- PRBC と FFP を **2-4 単位先行**で確保 — 麻酔チームが追加製剤を電話または EPIC オーダー\n- クリオプレシピテートは外科医と相談(fibrinogen <200 なら希望する執刀医あり)',
@@ -44,12 +45,12 @@ export const entries = [
                 heading: 'Warming + monitors',
                 headingJa: '加温 + モニター',
                 emphasis: 'plain',
-                body: '- Warming lights + room warmed until patient draped\n- Underbody Bair hugger + upper body Bair hugger (turn off lower body if using during IVC clamp)\n- Sheets of plastic to wrap extremities and head\n- Core temp probe (esophageal, nasal, or Foley)\n- OG tube vs NG tube if Roux-en-Y planned\n- Upper extremity pulse ox (consider lower extremity to monitor ischemia; upper for uninterrupted reading)\n- **Cerebral NIRS, Left Renal NIRS** (right renal NIRS won\'t read during explant due to ambient light)\n- ABL machine + syringes; Belmont primed with Plasmalyte/Normosol\n- Ultrasound with sterile covers for central line, A-line, PIV',
-                bodyJa: '- 加温ライト + ドレープまで室温を上げる\n- アンダーボディ Bair hugger + 上体 Bair hugger (IVC クランプ中は下体側を off にする)\n- 四肢と頭部をプラスチックシートで包む\n- 深部体温プローブ(食道、経鼻、または Foley)\n- Roux-en-Y 予定なら OG または NG\n- 上肢 SpO2 (下肢で虚血モニター検討;上肢は中断なき読み取りに使用)\n- **脳 NIRS、左腎 NIRS** (右腎 NIRS は摘出中に環境光で読み取り不能)\n- ABL 機器 + シリンジ;Belmont を Plasmalyte/Normosol でプライム\n- 中心静脈、A ライン、末梢 IV 用に滅菌カバー付き超音波',
+                body: '- Warming lights + room warmed until patient draped\n- Underbody warmer + upper body warmer in larger patients (turn off lower body if using during IVC clamp)\n- Sheets of plastic to wrap extremities and head\n- Core temp probe (esophageal, nasal, or Foley)\n- OG tube vs NG tube if Roux-en-Y planned\n- Upper extremity pulse ox (consider lower extremity to monitor ischemia; upper for uninterrupted reading)\n- **Cerebral NIRS, Left Renal NIRS** (right renal NIRS won\'t read during explant due to ambient light)\n- ABL machine + syringes; Belmont primed with Plasmalyte/Normosol\n- Ultrasound with sterile covers for central line, A-line, PIV',
+                bodyJa: '- 加温ライト + ドレープまで室温を上げる\n- 下敷き型加温＋大きい患児では上体も加温 (IVC クランプ中は下体側を off にする)\n- 四肢と頭部をプラスチックシートで包む\n- 深部体温プローブ(食道、経鼻、または Foley)\n- Roux-en-Y 予定なら OG または NG\n- 上肢 SpO2 (下肢で虚血モニター検討;上肢は中断なき読み取りに使用)\n- **脳 NIRS、左腎 NIRS** (右腎 NIRS は摘出中に環境光で読み取り不能)\n- ABL 機器 + シリンジ;Belmont を Plasmalyte/Normosol でプライム\n- 中心静脈、A ライン、末梢 IV 用に滅菌カバー付き超音波',
             },
             {
-                heading: 'Central + arterial access (by weight)',
-                headingJa: '中心静脈 + 動脈アクセス(体重別)',
+                heading: 'Access · confirm >4 to <5 kg gap and 30 kg overlap',
+                headingJa: '血管確保（4 kg超5 kg未満は記載なし、30 kgは重複。要確認）',
                 emphasis: 'warn',
                 body: '- **≤4 kg**: 4Fr 5cm double-lumen CVC\n- **5-30 kg**: 5Fr 12cm double-lumen CVC\n- **30-50 kg**: 6Fr 10cm Introducer\n- **>50 kg**: 8.5Fr 10cm Introducer\n- Large bore: RIC Rapid Infusion Catheter Exchange Set 7Fr/8.5Fr; micro-puncture introducer 4Fr/5Fr\n- A-line via Cook radial sets; consider bilateral so labs always have a waveform monitored',
                 bodyJa: '- **≤4 kg**: 4Fr 5cm ダブルルーメン CVC\n- **5-30 kg**: 5Fr 12cm ダブルルーメン CVC\n- **30-50 kg**: 6Fr 10cm Introducer\n- **>50 kg**: 8.5Fr 10cm Introducer\n- 大口径: RIC Rapid Infusion Catheter Exchange Set 7Fr/8.5Fr;マイクロパンクチャー introducer 4Fr/5Fr\n- A ラインは Cook radial セット;採血中も波形モニター継続のため両側留置を検討',
@@ -58,14 +59,15 @@ export const entries = [
                 heading: 'Infusion plan (manifold)',
                 headingJa: '持続投与計画(マニホールド)',
                 emphasis: 'info',
-                body: '- 2 IV poles, 3 Alaris mamas, 8 infusion pumps (half regular, half syringe)\n- **Maintenance + vasoactive → central line/PICC**\n- **Belmont → RIC/central/largest PIV** (all blood + volume; test max flow first)\n- PIV with Plasmalyte/Normosol NOT on warmer for platelets/cryo\n- PIV with Plasmalyte/Normosol on a warmer\n- Maintenance fluid: consider D5 vs D10 carrier to maintain GIR 4-6 during anhepatic phase',
-                bodyJa: '- IV ポール 2 本、Alaris mama 3 台、輸液ポンプ 8 台(半数通常、半数シリンジ)\n- **維持輸液 + 血管作動薬 → 中心静脈/PICC**\n- **Belmont → RIC/中心静脈/最大口径末梢 IV** (全血 + 容量;最大流速を事前テスト)\n- 血小板/クリオ用の Plasmalyte/Normosol PIV (加温器に付けない)\n- 加温器付きの Plasmalyte/Normosol PIV\n- 維持輸液: 無肝期に GIR 4-6 維持のため D5 vs D10 キャリアを検討',
+                body: '- 2 IV poles, 3 Alaris mamas, 8 infusion pumps (half regular, half syringe)\n- **Maintenance + vasoactive → central line/PICC**\n- **Belmont → RIC/central/largest PIV** (all blood + volume; test max flow first)\n- PIV with Plasmalyte/Normosol NOT on warmer for platelets/cryo\n- PIV with Plasmalyte/Normosol on a warmer\n- Maintenance fluid: consider D5 vs D10 carrier during anhepatic phase. Confirm GIR and units with the current order.',
+                bodyJa: '- IV ポール 2 本、Alaris mama 3 台、輸液ポンプ 8 台(半数通常、半数シリンジ)\n- **維持輸液 + 血管作動薬 → 中心静脈/PICC**\n- **Belmont → RIC/中心静脈/最大口径末梢 IV** (全血 + 容量;最大流速を事前テスト)\n- 血小板/クリオ用の Plasmalyte/Normosol PIV (加温器に付けない)\n- 加温器付きの Plasmalyte/Normosol PIV\n- 維持輸液: 無肝期のD5／D10キャリアを検討。GIRと単位は現行指示で確認',
             },
         ],
     },
     {
         ...COMMON,
         id: 'transplant_liver_intraop',
+        source: 'NCH · Pediatric Liver Transplant Protocol · 2021-05-04',
         title: 'Liver Transplant — Infusions + Drug Plan',
         titleJa: '肝移植 — 持続投与 + 薬剤計画',
         shortDescription: 'Vasopressin/Epi/Norepi/Calcium/Vec/Lasix/Insulin/Fentanyl plus syringes to draw up.',
@@ -78,22 +80,22 @@ export const entries = [
                 heading: 'Infusions — programmed and connected to manifold',
                 headingJa: '持続投与 — プログラム済みでマニホールドに接続',
                 emphasis: 'warn',
-                body: '- Maintenance IV fluids — D5 v D10 carrier for GIR 4-6 during anhepatic\n- **Vasopressin** 0.5-5 mU/kg/min (max 10 mU/kg/min)\n- **Epinephrine** 0.05 mcg/kg/min (range 0.05-2)\n- **Norepinephrine** 0.1 mcg/kg/min (range 0.1-2)\n- **Calcium chloride** 10 mcg/kg/hr (range 10-30)\n- **Vecuronium** 0.1 mg/kg/hr (range 0.1-0.2)\n- **Lasix** 0.1-0.5 mg/kg/hr (NOT compatible with Amicar — consider Bumex 2-8 mcg/kg/hr instead)\n- **Insulin**: load 0.01-0.1 U; infuse 0.1 U/kg/hr\n- **Fentanyl** 5 mcg/kg/hr (range 1-20)',
-                bodyJa: '- 維持輸液 — 無肝期 GIR 4-6 維持のため D5 vs D10 キャリア\n- **バソプレシン** 0.5-5 mU/kg/min (最大 10 mU/kg/min)\n- **エピネフリン** 0.05 mcg/kg/min (範囲 0.05-2)\n- **ノルエピネフリン** 0.1 mcg/kg/min (範囲 0.1-2)\n- **塩化カルシウム** 10 mcg/kg/hr (範囲 10-30)\n- **Vecuronium** 0.1 mg/kg/hr (範囲 0.1-0.2)\n- **ラシックス** 0.1-0.5 mg/kg/hr (Amicar と配合禁忌 — Bumex 2-8 mcg/kg/hr で代替検討)\n- **インスリン**: ローディング 0.01-0.1 U;持続 0.1 U/kg/hr\n- **フェンタニル** 5 mcg/kg/hr (範囲 1-20)',
+                body: '- Maintenance IV fluids — D5 vs D10 carrier during anhepatic phase. Verify GIR and units.\n- **Vasopressin** 0.5-5 mU/kg/min (max 10 mU/kg/min)\n- **Epinephrine** 0.05 mcg/kg/min (range 0.05-2)\n- **Norepinephrine** 0.1 mcg/kg/min (range 0.1-2)\n- **Calcium chloride** — confirm infusion units in the current order before programming\n- **Vecuronium** 0.1 mg/kg/hr (range 0.1-0.2)\n- **Lasix** 0.1-0.5 mg/kg/hr (NOT compatible with Amicar — consider Bumex 2-8 mcg/kg/hr instead)\n- **Insulin** — verify loading units and infusion against the current order\n- **Fentanyl** 5 mcg/kg/hr (range 1-20)',
+                bodyJa: '- 維持輸液 — 無肝期のD5／D10キャリア。GIRと単位は要確認\n- **バソプレシン** 0.5-5 mU/kg/min (最大 10 mU/kg/min)\n- **エピネフリン** 0.05 mcg/kg/min (範囲 0.05-2)\n- **ノルエピネフリン** 0.1 mcg/kg/min (範囲 0.1-2)\n- **塩化カルシウム** — 持続投与の単位を現行の指示で確認してから設定\n- **Vecuronium** 0.1 mg/kg/hr (範囲 0.1-0.2)\n- **ラシックス** 0.1-0.5 mg/kg/hr (Amicar と配合禁忌 — Bumex 2-8 mcg/kg/hr で代替検討)\n- **インスリン** — 負荷量の単位と持続投与の指示を照合\n- **フェンタニル** 5 mcg/kg/hr (範囲 1-20)',
             },
             {
                 heading: 'Order + have available (not yet running)',
                 headingJa: 'オーダー + 準備(まだ持続開始しない)',
                 emphasis: 'info',
-                body: '- **Dexmedetomidine** 0.3-1.2 mcg/kg/hr — do NOT start until after reperfusion (avoid sympathectomy)\n- **TXA** 2-10 mg/kg/hr OR **Aminocaproic acid** 10 mg/kg/hr — discuss bolus 50 mg/kg with surgeon. **May increase hepatic artery thrombosis risk — use lowest dose to correct hyperfibrinolysis**\n- Heparin 5-10 U/kg/hr (discuss with surgeon)\n- **Dextran 40** (discuss with surgeon) — weight-tier dosing:\n  - <10 kg: 5 mL/hr ×8 hr → 1.5 mL/hr ×96 hr\n  - 10-20 kg: 10 mL/hr ×8 hr → 3 mL/hr ×96 hr\n  - 20-30 kg: 15 mL/hr ×8 hr → 5 mL/hr ×96 hr\n  - 30-60 kg: 30 mL/hr ×8 hr → 10 mL/hr ×96 hr\n  - >60 kg: 60 mL/hr ×8 hr → 20 mL/hr ×96 hr',
-                bodyJa: '- **Dexmedetomidine** 0.3-1.2 mcg/kg/hr — 再灌流後まで開始しない(交感神経遮断回避)\n- **TXA** 2-10 mg/kg/hr または **Aminocaproic acid** 10 mg/kg/hr — 50 mg/kg ボーラスは外科医と相談。**肝動脈血栓リスクを増やしうる — 過線溶補正に必要な最低用量で使用**\n- ヘパリン 5-10 U/kg/hr (外科医と相談)\n- **Dextran 40** (外科医と相談) — 体重別投与:\n  - <10 kg: 5 mL/hr ×8 時間 → 1.5 mL/hr ×96 時間\n  - 10-20 kg: 10 mL/hr ×8 時間 → 3 mL/hr ×96 時間\n  - 20-30 kg: 15 mL/hr ×8 時間 → 5 mL/hr ×96 時間\n  - 30-60 kg: 30 mL/hr ×8 時間 → 10 mL/hr ×96 時間\n  - >60 kg: 60 mL/hr ×8 時間 → 20 mL/hr ×96 時間',
+                body: '- **Dexmedetomidine** 0.3-1.2 mcg/kg/hr — do NOT start until after reperfusion (avoid sympathectomy)\n- **TXA** 2-10 mg/kg/hr OR **Aminocaproic acid** 10 mg/kg/hr — discuss bolus 50 mg/kg with surgeon. **May increase hepatic artery thrombosis risk — use lowest dose to correct hyperfibrinolysis**\n- Heparin 5-10 U/kg/hr (discuss with surgeon)\n- **Dextran 40** (discuss with surgeon) — confirm overlapping weight boundaries:\n  - <10 kg: 5 mL/hr ×8 hr → 1.5 mL/hr ×96 hr\n  - 10-20 kg: 10 mL/hr ×8 hr → 3 mL/hr ×96 hr\n  - 20-30 kg: 15 mL/hr ×8 hr → 5 mL/hr ×96 hr\n  - 30-60 kg: 30 mL/hr ×8 hr → 10 mL/hr ×96 hr\n  - >60 kg: 60 mL/hr ×8 hr → 20 mL/hr ×96 hr',
+                bodyJa: '- **Dexmedetomidine** 0.3-1.2 mcg/kg/hr — 再灌流後まで開始しない(交感神経遮断回避)\n- **TXA** 2-10 mg/kg/hr または **Aminocaproic acid** 10 mg/kg/hr — 50 mg/kg ボーラスは外科医と相談。**肝動脈血栓リスクを増やしうる — 過線溶補正に必要な最低用量で使用**\n- ヘパリン 5-10 U/kg/hr (外科医と相談)\n- **Dextran 40**（外科医と相談。体重区分の重複に注意）\n  - <10 kg: 5 mL/hr ×8 時間 → 1.5 mL/hr ×96 時間\n  - 10-20 kg: 10 mL/hr ×8 時間 → 3 mL/hr ×96 時間\n  - 20-30 kg: 15 mL/hr ×8 時間 → 5 mL/hr ×96 時間\n  - 30-60 kg: 30 mL/hr ×8 時間 → 10 mL/hr ×96 時間\n  - >60 kg: 60 mL/hr ×8 時間 → 20 mL/hr ×96 時間',
             },
             {
                 heading: 'Syringes to draw up',
                 headingJa: '事前に引いておくシリンジ',
                 emphasis: 'plain',
-                body: '- Propofol or other induction agent\n- Lidocaine\n- Rocuronium vs Cisatracurium\n- Fentanyl\n- **Epinephrine** 1-10 mcg/kg/dose: 100 mcg/mL + 10 mcg/mL + 1 mcg/mL syringes\n- **Calcium chloride** 10-20 mg/kg/dose: 5 syringes (dilute to 10 mg/mL if <10 kg, 100 mg/mL if ≥10 kg)\n- Phenylephrine 1-10 mcg/kg/dose\n- Vasopressin 0.005-0.5 U/kg\n- NaHCO₃ 0.5-1 mEq/kg/dose\n- Succinylcholine\n- Albumin 10-20 mL/kg (more if large ascites)',
-                bodyJa: '- Propofol または他の導入薬\n- リドカイン\n- Rocuronium または Cisatracurium\n- フェンタニル\n- **エピネフリン** 1-10 mcg/kg/回: 100 mcg/mL + 10 mcg/mL + 1 mcg/mL のシリンジ\n- **塩化カルシウム** 10-20 mg/kg/回: 5 本(<10 kg は 10 mg/mL、≥10 kg は 100 mg/mL に希釈)\n- フェニレフリン 1-10 mcg/kg/回\n- バソプレシン 0.005-0.5 U/kg\n- NaHCO₃ 0.5-1 mEq/kg/回\n- スキサメトニウム\n- アルブミン 10-20 mL/kg (大量腹水ならさらに)',
+                body: '- Propofol or other induction agent\n- Lidocaine\n- Rocuronium vs Cisatracurium\n- Fentanyl\n- **Epinephrine** 1-10 mcg/kg/dose: 100 mcg/mL + 10 mcg/mL + 1 mcg/mL syringes\n- **Calcium chloride** 10-20 mg/kg/dose: 5 syringes (dilute to 10 mg/mL if <10 kg, 100 mg/mL if >10 kg. Exactly 10 kg unspecified, confirm)\n- Phenylephrine 1-10 mcg/kg/dose\n- Vasopressin 0.005-0.5 U/kg\n- NaHCO₃ 0.5-1 mEq/kg/dose\n- Succinylcholine\n- Albumin 10-20 mL/kg (more if large ascites)',
+                bodyJa: '- Propofol または他の導入薬\n- リドカイン\n- Rocuronium または Cisatracurium\n- フェンタニル\n- **エピネフリン** 1-10 mcg/kg/回: 100 mcg/mL + 10 mcg/mL + 1 mcg/mL のシリンジ\n- **塩化カルシウム** 10-20 mg/kg/回: 5 本(<10 kg は 10 mg/mL、10 kg超は100 mg/mL。10 kgちょうどは記載なし、要確認)\n- フェニレフリン 1-10 mcg/kg/回\n- バソプレシン 0.005-0.5 U/kg\n- NaHCO₃ 0.5-1 mEq/kg/回\n- スキサメトニウム\n- アルブミン 10-20 mL/kg (大量腹水ならさらに)',
             },
             {
                 heading: 'Available but not drawn up',
@@ -114,6 +116,7 @@ export const entries = [
     {
         ...COMMON,
         id: 'transplant_liver_phases',
+        source: 'NCH · Pediatric Liver Transplant Protocol · 2021-05-04',
         title: 'Liver Transplant — Phase-by-Phase Anesthetic',
         titleJa: '肝移植 — フェーズ別麻酔管理',
         shortDescription: 'Pre-incision → Dissection → Anhepatic → Reperfusion → Closure.',
@@ -147,22 +150,22 @@ export const entries = [
                 heading: 'Dissection / Pre-Anhepatic',
                 headingJa: '剥離期 / 無肝期前',
                 emphasis: 'warn',
-                body: '- **Replace ascites with albumin**\n- Replace blood loss with pRBC to keep **Hct 25-30**\n- FFP based on field, ROTEM, INR — **goal INR 2-2.5**\n- Usually wait until after reperfusion to give platelets (sequestered in spleen)\n- **Limit crystalloid**\n- Allow CVP to drift to low-normal to reduce blood loss (as long as hemodynamically stable)\n- **Pressor priority**: Vasopressin → Norepinephrine → Epinephrine\n- Full set of labs ≥ q1h; Chem 10 q2-3h; ABG more frequently if abnormal\n- Correct acidosis (NaHCO₃ if pH <7.2 or BE -5; or hyperventilate if mild)\n- Increase calcium replacement during large transfusion (citrate)\n- **Aggressively treat hyperkalemia**: wash pRBC, hyperventilate, dextrose/glucose, calcium, Lasix\n- Bi-caval clamp: preload with fluid; surgeon test-clamps first; consider epi at this time to shift K + ↑ CO\n- Cross-clamp → ↓ BP, ↓ EtCO2, compensatory tachycardia (peds + portal HTN tolerate well)',
-                bodyJa: '- **腹水はアルブミンで補充**\n- 出血は pRBC で **Hct 25-30** 維持\n- 術野、ROTEM、INR をもとに FFP — **目標 INR 2-2.5**\n- 通常は再灌流後まで血小板投与を待つ(脾臓で隔離)\n- **晶質液は制限**\n- 血行動態安定なら出血低減のため CVP を低正常域までドリフトさせる\n- **昇圧薬優先順**: バソプレシン → ノルエピネフリン → エピネフリン\n- フルセット採血を ≥q1h;Chem 10 を q2-3h;異常なら ABG をより頻回\n- アシドーシス補正 (pH <7.2 または BE -5 で NaHCO₃;軽度なら過換気)\n- 大量輸血中はカルシウム補充増(クエン酸)\n- **高 K 血症は積極的に治療**: pRBC 洗浄、過換気、ブドウ糖、カルシウム、ラシックス\n- 両大静脈クランプ: 輸液で前負荷;外科医が先にテストクランプ;K シフト + CO 増加目的でこの時期にエピを検討\n- クロスクランプ → ↓ BP、↓ EtCO2、代償性頻脈(小児 + 門脈圧亢進患者は良好に耐える)',
+                body: '- **Replace ascites with albumin**\n- Replace blood loss with pRBC to keep **Hct 25-30**\n- FFP based on field, ROTEM, INR — **goal INR 2-2.5**\n- Usually wait until after reperfusion to give platelets (sequestered in spleen)\n- **Limit crystalloid**\n- Allow CVP to drift to low-normal to reduce blood loss (as long as hemodynamically stable)\n- **Pressor priority**: Vasopressin → Norepinephrine → Epinephrine\n- Full lab set at least hourly. Consider Chem 10 every 2–3 h. Repeat gases sooner for abnormalities or major bleeding.\n- Review acidosis with the attending. BE wording differs between phases. Confirm before treatment.\n- Increase calcium replacement during large transfusion (citrate)\n- **Aggressively treat hyperkalemia**: wash pRBC, hyperventilate, dextrose/glucose, calcium, Lasix\n- Bi-caval clamp: preload with fluid; surgeon test-clamps first; consider epi at this time to shift K + ↑ CO\n- Cross-clamp → ↓ BP, ↓ EtCO2, compensatory tachycardia (peds + portal HTN tolerate well)',
+                bodyJa: '- **腹水はアルブミンで補充**\n- 出血は pRBC で **Hct 25-30** 維持\n- 術野、ROTEM、INR をもとに FFP — **目標 INR 2-2.5**\n- 通常は再灌流後まで血小板投与を待つ(脾臓で隔離)\n- **晶質液は制限**\n- 血行動態安定なら出血低減のため CVP を低正常域までドリフトさせる\n- **昇圧薬優先順**: バソプレシン → ノルエピネフリン → エピネフリン\n- 一式採血は少なくとも1時間ごと。Chem 10は2〜3時間ごとを検討。異常・大量出血時は血ガスをより頻回に。\n- アシドーシスの評価。BEの記載は時期により異なるため、補正前に指導医と確認。\n- 大量輸血中はカルシウム補充増(クエン酸)\n- **高 K 血症は積極的に治療**: pRBC 洗浄、過換気、ブドウ糖、カルシウム、ラシックス\n- 両大静脈クランプ: 輸液で前負荷;外科医が先にテストクランプ;K シフト + CO 増加目的でこの時期にエピを検討\n- クロスクランプ → ↓ BP、↓ EtCO2、代償性頻脈(小児 + 門脈圧亢進患者は良好に耐える)',
             },
             {
                 heading: 'Anhepatic (~30 min)',
                 headingJa: '無肝期 (~30 分)',
                 emphasis: 'critical',
-                body: '- IVC + portal vein re-anastomosed\n- ↑ Calcium replacement (further fall)\n- Acidosis worsens — hyperventilate, NaHCO₃ if pH <7.2 or BE >-5\n- Correct hyperkalemia\n- Limit fluid to prevent engorgement of new liver (especially pRBC — sequester in bowel during portal vein clamp)\n- Heparin bolus may be requested before liver out: **50 U/kg bolus → 5-10 U/kg/hr infusion**\n- **15 min before reperfusion**: draw ABG; have epi/calcium/bicarb/atropine available; defibrillator on; consider decreasing volatile; **FiO2 → 1.0**',
-                bodyJa: '- IVC + 門脈を再吻合\n- カルシウム補充を増やす(さらに低下)\n- アシドーシス悪化 — 過換気、pH <7.2 または BE >-5 なら NaHCO₃\n- 高 K 血症補正\n- 新肝のうっ血予防のため輸液制限(特に pRBC — 門脈クランプ中は腸管で隔離)\n- 肝摘出前にヘパリンボーラスを要請されることあり: **50 U/kg ボーラス → 5-10 U/kg/hr 持続**\n- **再灌流 15 分前**: ABG;エピ/カルシウム/重炭酸/アトロピンを準備;除細動器 on;揮発性麻酔減量を検討;**FiO2 → 1.0**',
+                body: '- IVC + portal vein re-anastomosed\n- ↑ Calcium replacement (further fall)\n- Watch for worsening acidosis. Confirm the ambiguous BE criterion before treatment.\n- Correct hyperkalemia\n- Limit fluid to prevent engorgement of new liver (especially pRBC — sequester in bowel during portal vein clamp)\n- Heparin bolus may be requested before liver out: **50 U/kg bolus → 5-10 U/kg/hr infusion**\n- **15 min before reperfusion**: draw ABG; have epi/calcium/bicarb/atropine available; defibrillator on; consider decreasing volatile; **FiO2 → 1.0**',
+                bodyJa: '- IVC + 門脈を再吻合\n- カルシウム補充を増やす(さらに低下)\n- アシドーシス悪化に注意。BEの判定条件は原文が曖昧なため、補正前に確認。\n- 高 K 血症補正\n- 新肝のうっ血予防のため輸液制限(特に pRBC — 門脈クランプ中は腸管で隔離)\n- 肝摘出前にヘパリンボーラスを要請されることあり: **50 U/kg ボーラス → 5-10 U/kg/hr 持続**\n- **再灌流 15 分前**: ABG;エピ/カルシウム/重炭酸/アトロピンを準備;除細動器 on;揮発性麻酔減量を検討;**FiO2 → 1.0**',
             },
             {
                 heading: 'Neohepatic / Reperfusion',
                 headingJa: '新肝期 / 再灌流',
                 emphasis: 'critical',
-                body: '- Surgeon flushes donor liver immediately prior\n- **Unclamp IVC** → ↑ preload, ↑ BP\n- **Unclamp portal vein** → ↑ EtCO2, **bradycardia + hypotension**\n- **Give epi (start 0.1 mcg/kg) bolus — don\'t wait for the bradycardia**\n- Watch T-wave; give calcium if T-wave changes\n- Large liver to small patient → ↑ reperfusion syndrome risk; be ready to transfuse to fill new liver\n- Labs **10 min after reperfusion, then q30min**\n- Trend lactate for liver function\n- Limit fluids to prevent venous congestion of new liver\n- **Glucose < 200**: insulin resistance + steroid + stress + glycogen release → may need insulin infusion\n- Continue FFP ± cryo (new liver doesn\'t produce factors immediately); INR goal 2.0-2.5\n- Replace blood loss → keep Hct 25-30 (peds at ↑ hepatic artery thrombosis risk; don\'t over-correct)\n- **Correct thrombocytopenia at this time**',
-                bodyJa: '- 直前に外科医がドナー肝をフラッシュ\n- **IVC クランプ解除** → 前負荷 ↑、BP ↑\n- **門脈クランプ解除** → EtCO2 ↑、**徐脈 + 低血圧**\n- **エピ (開始量 0.1 mcg/kg) ボーラスを投与 — 徐脈を待たない**\n- T 波を観察;T 波変化あればカルシウム投与\n- 小柄な患者に大きな肝 → 再灌流症候群リスク増;新肝充填のため輸血準備\n- 採血 **再灌流 10 分後、その後 q30 分**\n- 肝機能評価のため乳酸トレンド\n- 新肝の静脈うっ血予防のため輸液制限\n- **血糖 < 200**: インスリン抵抗性 + ステロイド + ストレス + グリコーゲン放出 → インスリン持続必要となりうる\n- FFP ± クリオ継続(新肝は直ちに凝固因子を産生しない);INR 目標 2.0-2.5\n- 出血補充 → Hct 25-30 維持(小児は肝動脈血栓リスク高 — 過剰補正しない)\n- **この時期に血小板減少を補正**',
+                body: '- Surgeon flushes donor liver immediately prior\n- **Unclamp IVC** → ↑ preload, ↑ BP\n- **Unclamp portal vein** → ↑ EtCO2, **bradycardia + hypotension**\n- **Give epi (start 0.1 mcg/kg) bolus — don\'t wait for the bradycardia**\n- Watch T-wave; give calcium if T-wave changes\n- Large liver to small patient → ↑ reperfusion syndrome risk; be ready to transfuse to fill new liver\n- Labs **10 min after reperfusion, then q30min**\n- Assess graft color, bile production, urine output, hemodynamic support and clearance of base deficit and lactate\n- Limit fluids to prevent venous congestion of new liver\n- **Glucose < 200**: insulin resistance + steroid + stress + glycogen release → may need insulin infusion\n- Continue FFP ± cryo (new liver doesn\'t produce factors immediately); INR goal 2.0-2.5\n- Replace blood loss → keep Hct 25-30 (peds at ↑ hepatic artery thrombosis risk; don\'t over-correct)\n- **Correct thrombocytopenia at this time**',
+                bodyJa: '- 直前に外科医がドナー肝をフラッシュ\n- **IVC クランプ解除** → 前負荷 ↑、BP ↑\n- **門脈クランプ解除** → EtCO2 ↑、**徐脈 + 低血圧**\n- **エピ (開始量 0.1 mcg/kg) ボーラスを投与 — 徐脈を待たない**\n- T 波を観察;T 波変化あればカルシウム投与\n- 小柄な患者に大きな肝 → 再灌流症候群リスク増;新肝充填のため輸血準備\n- 採血 **再灌流 10 分後、その後 q30 分**\n- グラフトの色調、胆汁産生、尿量、循環補助の程度、塩基欠乏と乳酸の推移で評価\n- 新肝の静脈うっ血予防のため輸液制限\n- **血糖 < 200**: インスリン抵抗性 + ステロイド + ストレス + グリコーゲン放出 → インスリン持続必要となりうる\n- FFP ± クリオ継続(新肝は直ちに凝固因子を産生しない);INR 目標 2.0-2.5\n- 出血補充 → Hct 25-30 維持(小児は肝動脈血栓リスク高 — 過剰補正しない)\n- **この時期に血小板減少を補正**',
             },
             {
                 heading: 'Closure / Transport',
@@ -342,17 +345,17 @@ export const entries = [
         id: 'transplant_abo_verification',
         title: 'Pre-Transplant ABO Verification (OCC-1057)',
         titleJa: '移植前 ABO 確認 (OCC-1057)',
-        shortDescription: 'Two-stage verification: (1) before organ arrives + (2) before anastomosis. Surgeon visual + 2 LHCP signatures.',
-        shortDescriptionJa: '2 段階確認: (1) 臓器到着前 + (2) 吻合前。外科医視認 + 2 LHCP 署名。',
+        shortDescription: '2016 draft for thoracic organs and kidney. No liver option. Use current organ-specific forms.',
+        shortDescriptionJa: '2016年の胸部臓器・腎用の案。肝臓欄なし。現行の臓器別様式を使用。',
         tags: ['abo', 'crossmatch', 'verification', 'transplant safety', 'occ-1057', 'unos', 'organ implant', 'surgeon attestation', 'lhcp signature'],
         emergency: false,
         sections: [
             {
-                heading: 'When to perform — TWO MANDATORY VERIFICATIONS',
-                headingJa: '実施時期 — 必須 2 段階確認',
+                heading: '2016 draft · no liver option · see current organ-specific policy',
+                headingJa: '2016年の案・肝臓欄なし。現行の臓器別手順を確認',
                 emphasis: 'critical',
-                body: '**Stage 1: BEFORE organ arrives in the OR**\n- Performed prior to induction of anesthesia\n- OR: prior to incision **if patient is receiving continuous sedation prior to OR**\n\n**Stage 2: AFTER organ arrival in OR (ALL RECIPIENTS) — PRIOR TO ANASTOMOSIS**',
-                bodyJa: '**Stage 1: 臓器が OR に到着する前**\n- 麻酔導入前に実施\n- または: **OR 入室前から持続鎮静中の患者**は切開前に\n\n**Stage 2: 臓器が OR に到着した後(全レシピエント) — 吻合前**',
+                body: '**If surgery starts before the organ reaches the OR**\n- Performed prior to induction of anesthesia\n- OR: prior to incision **if patient is receiving continuous sedation prior to OR**\n\n**Stage 2: AFTER organ arrival in OR (ALL RECIPIENTS) — PRIOR TO ANASTOMOSIS**',
+                bodyJa: '**臓器の手術室到着前に手術を開始する場合**\n- 麻酔導入前に実施\n- または: **OR 入室前から持続鎮静中の患者**は切開前に\n\n**Stage 2: 臓器が OR に到着した後(全レシピエント) — 吻合前**',
             },
             {
                 heading: 'Stage 1 — Before organ arrival',

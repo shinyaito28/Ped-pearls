@@ -32,13 +32,13 @@ export const useFluidCalc = (currentHb, targetHb) => {
     else if (isTeen) { tbvFactor = 70; tbvLabel = 'Teen (65-70 mL/kg)'; }
     else { tbvFactor = 75; tbvLabel = 'Child (75 mL/kg)'; }
 
-    const tbv = w * tbvFactor;
+    const tbv = Number.isFinite(ageMonths) && ageMonths >= 0 && w > 0 ? w * tbvFactor : NaN;
 
     // ----- Allowable Blood Loss (ABL) -----
-    const start = parseFloat(currentHb || 12);
-    const limit = parseFloat(targetHb || 8);
-    const avg = (start + limit) / 2;
-    const abl = avg > 0 ? (tbv * (start - limit)) / avg : 0;
+    const start = Number(currentHb);
+    const limit = Number(targetHb);
+    const abl = Number.isFinite(start) && start > limit && limit > 0
+        ? tbv * (start - limit) / ((start + limit) / 2) : NaN;
 
     // ----- Boluses & blood products -----
     const isotonicBolus = { min: w * 10, max: w * 20 }; // 10-20 mL/kg LR/NS

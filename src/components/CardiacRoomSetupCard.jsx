@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useCaseField } from '../context/CaseContext';
 import { ClipboardCheck, Check, Tag, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react';
 import { usePatient } from '../context/PatientContext';
 import { useLanguage } from '../context/LanguageContext';
 import { setupChecklist, groupLabels, groupLabelsJa } from '../data/cardiac_room_setup';
-
-const STORAGE_KEY = 'ped_pearls_cardiac_setup_state';
 
 const groupAccents = {
     rescue:      { ring: 'ring-rose-300 dark:ring-rose-700',     bg: 'bg-rose-50 dark:bg-rose-950/30',         text: 'text-rose-800 dark:text-rose-300' },
@@ -16,17 +15,8 @@ const groupAccents = {
 const CardiacRoomSetupCard = () => {
     const { weight } = usePatient();
     const { lang, t } = useLanguage();
-    const [checked, setChecked] = useState(() => {
-        try {
-            const v = localStorage.getItem(STORAGE_KEY);
-            return v ? JSON.parse(v) : {};
-        } catch { return {}; }
-    });
+    const [checked, setChecked] = useCaseField('setup', {});
     const [collapsed, setCollapsed] = useState(true);
-
-    useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch { /* noop */ }
-    }, [checked]);
 
     const toggle = (key) => setChecked(prev => ({ ...prev, [key]: !prev[key] }));
     const resetAll = () => setChecked({});

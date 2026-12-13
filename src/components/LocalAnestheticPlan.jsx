@@ -16,7 +16,7 @@ export default function LocalAnestheticPlan() {
     const confirmedPatient = useRef(patientKey);
     const current = confirmedPatient.current === patientKey;
     // A plan must be entered again when the patient calculation inputs change.
-    useEffect(() => { confirmedPatient.current = patientKey; setPlan(emptyPlan()); setEntries([]); }, [weight, age, ageUnit, gender, isPreemie]);
+    useEffect(() => { confirmedPatient.current = patientKey; setPlan(emptyPlan()); setEntries([]); }, [patientKey]);
     const update = (key, value) => setPlan(previous => ({ ...previous, [key]: value }));
     const result = current ? calculateLocalAnestheticPlan(plan, weight) : null;
     const visibleEntries = current ? entries : [];

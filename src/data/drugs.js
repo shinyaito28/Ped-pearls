@@ -18,7 +18,10 @@ export const drugList = [
     { name: 'Succinylcholine (IV)', cat: 'Emergency', dose: '1-2 mg/kg', note: 'RSI. Watch hyperkalemia.', noteJa: 'RSI。高 K 血症に注意。', max: 150 },
     { name: 'Succinylcholine (IM)', cat: 'Emergency', dose: '4 mg/kg', note: 'IM if no IV access.', noteJa: 'IV アクセスなしの場合に IM。', max: 200 },
     { name: 'Rocuronium (RSI)', cat: 'Emergency', dose: '0.6-1.2 mg/kg', note: 'IV. Reversible w/ Sugammadex.', noteJa: 'IV。Sugammadex で拮抗可。', max: null },
-    { name: 'Adenosine', cat: 'Emergency', dose: '0.1-0.3 mg/kg', note: 'Rapid IV push w/ flush. 0.1 mg/kg 1st (max 6 mg) → 0.2 mg/kg 2nd (max 12 mg) → 0.3 mg/kg. Total ≤ 12 mg / 0.4 mg/kg.', noteJa: 'IV 急速投与 + フラッシュ。1 回目 0.1 mg/kg (最大 6 mg) → 2 回目 0.2 mg/kg (最大 12 mg) → 0.3 mg/kg。総量 ≤ 12 mg / 0.4 mg/kg。', max: 12 },
+    // AHA/AAP 2025 Pediatric Tachyarrhythmia With a Pulse algorithm.
+    { name: 'Adenosine', cat: 'Emergency', dose: '0.1 mg/kg', max: 6, repeat: { dose: '0.2 mg/kg', max: 12 },
+        note: 'IV/IO rapid push + flush. First ≤6 mg. Repeat ≤12 mg if indicated. AHA/AAP 2025.',
+        noteJa: 'IV/IO 急速投与後にフラッシュ。初回上限6 mg、必要時の再投与上限12 mg。AHA/AAP 2025。' },
     { name: 'Calcium Chloride', cat: 'Emergency', dose: '10-15 mg/kg', note: 'IV (central preferred). Slow.', noteJa: 'IV(中心静脈推奨)。緩徐に。', max: 2000 },
     { name: 'Calcium Gluconate', cat: 'Emergency', dose: '30 mg/kg', note: 'IV (peripheral OK). Slow.', noteJa: 'IV(末梢可)。緩徐に。', max: 3000 },
     { name: 'Sodium Bicarbonate', cat: 'Emergency', dose: '1-2 mEq/kg', note: 'Acidosis or per ABG. Dilute for infants.', noteJa: 'アシドーシスまたは ABG に応じて。乳児は希釈。', max: 50 },
@@ -212,7 +215,7 @@ export const drugList = [
     // Note: many neonate doses are smaller (CDC dosing). q-interval extends if <37 wk PCA.
     { name: 'Cefazolin (Ancef)', cat: 'Antibiotic', dose: '50 mg/kg', neonateDose: '25 mg/kg', note: 'q3h (q6h <37wk PCA). Surgical ppx. Max 2 g.', noteJa: 'q3h (PCA <37 週は q6h)。術前予防。最大 2 g。', max: 2000, neonateMax: 2000 },
     { name: 'Cefoxitin', cat: 'Antibiotic', dose: '40 mg/kg', neonateDose: '30 mg/kg', note: 'q3h (q6h <37wk PCA). Max 2 g.', noteJa: 'q3h (PCA <37 週は q6h)。最大 2 g。', max: 2000 },
-    { name: 'Ceftriaxone', cat: 'Antibiotic', dose: 'ceftriaxone_check', note: 'q24h. NEVER under 30 days of age. Max 2 g (1 g for IE ppx).', noteJa: 'q24h。生後 30 日未満では絶対禁忌。最大 2 g (IE 予防は 1 g)。', max: 2000 },
+    { name: 'Ceftriaxone', cat: 'Antibiotic', dose: 'ceftriaxone_check', note: 'q24h. Withhold calculation through day 30 or for prematurity. Check PMA, bilirubin and IV calcium.', noteJa: '24時間ごと。日齢30以下または早産児では計算を保留。修正在胎週数、ビリルビン、静注カルシウムを確認。', max: 2000 },
     { name: 'Cefotaxime', cat: 'Antibiotic', dose: '50 mg/kg', note: 'Neonatal sepsis (alt to Ceftriaxone). Max 2 g.', noteJa: '新生児敗血症 (Ceftriaxone 代替)。最大 2 g。', max: 2000 },
     { name: 'Ampicillin', cat: 'Antibiotic', dose: '50 mg/kg', neonateDose: '50 mg/kg', note: 'q3h (q6h <37wk PCA). Max 2 g.', noteJa: 'q3h (PCA <37 週は q6h)。最大 2 g。', max: 2000 },
     { name: 'Ampicillin/Sulbactam', cat: 'Antibiotic', dose: '50 mg/kg', neonateDose: '50 mg/kg', note: 'q3h (q6h <37wk PCA). Max 2 g.', noteJa: 'q3h (PCA <37 週は q6h)。最大 2 g。', max: 2000 },

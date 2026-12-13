@@ -5,6 +5,14 @@ export const fmt = (num) => {
     return num.toFixed(0);
 };
 
+// Retain small rates and avoid integer rounding. Never infer pump resolution.
+export const formatRate = n => {
+    if (!Number.isFinite(n) || n < 0) return '—';
+    const normalized = Number(n.toPrecision(12));
+    const short = fmt(normalized);
+    return Number(short) === normalized ? short : String(normalized);
+};
+
 // Preserve the source's unit; never infer mg for an unrecognised unit.
 const doseUnits = { mcg: 'mcg', mg: 'mg', g: 'g', ml: 'mL', meq: 'mEq', mu: 'mU', unit: 'Units', units: 'Units', u: 'Units' };
 

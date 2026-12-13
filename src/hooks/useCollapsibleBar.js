@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 
 const STORAGE_KEY = 'ped_pearls_bar_pref';
 const COLLAPSE_DELAY_MS = 5000;
@@ -11,7 +11,7 @@ const COLLAPSE_DELAY_MS = 5000;
 // Auto-collapse fires COLLAPSE_DELAY_MS after the last interaction, but only
 // when pref === 'auto' and weight is valid. Any call to bumpInteraction()
 // resets the timer; expand() forces expanded state immediately.
-export const useCollapsibleBar = ({ canCollapse }) => {
+export const useCollapsibleBar = ({ canCollapse, stableView = null }) => {
     const [pref, setPrefState] = useState(() => {
         try {
             const v = localStorage.getItem(STORAGE_KEY);
@@ -32,12 +32,12 @@ export const useCollapsibleBar = ({ canCollapse }) => {
 
     const scheduleCollapse = useCallback(() => {
         clearTimer();
-        if (pref !== 'auto' || !canCollapse) return;
+        if (pref !== 'auto' || !canCollapse || stableView) return;
         timerRef.current = setTimeout(() => {
             setMode('collapsed');
             timerRef.current = null;
         }, COLLAPSE_DELAY_MS);
-    }, [pref, canCollapse]);
+    }, [pref, canCollapse, stableView]);
 
     const expand = useCallback(() => {
         clearTimer();
@@ -66,21 +66,23 @@ export const useCollapsibleBar = ({ canCollapse }) => {
         }
     }, [scheduleCollapse]);
 
-    // Mount: schedule the initial auto-collapse if eligible.
-    useEffect(() => {
-        scheduleCollapse();
-        return clearTimer;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    // If canCollapse becomes false (weight invalid) while waiting to collapse,
-    // cancel the timer and force expanded so the user sees the input fields.
-    useEffect(() => {
-        if (!canCollapse) {
-            clearTimer();
+    // On a phone, changing header height after the user has aimed at a crisis
+    // control can shift a different button under the pointer. Compact on entry
+    // only. Reopening to edit leaves the form visible until explicitly closed.
+    const previousView = useRef(null);
+    useLayoutEffect(() => {
+        const entering = stableView && previousView.current !== stableView;
+        previousView.current = stableView;
+        clearTimer();
+        if (!canCollapse || pref === 'always-open') {
             setMode('expanded');
+        } else if (entering && window.innerWidth < 640) {
+            setMode('collapsed');
+        } else if (!stableView) {
+            scheduleCollapse();
         }
-    }, [canCollapse]);
+        return clearTimer;
+    }, [canCollapse, pref, scheduleCollapse, stableView]);
 
     return { mode, pref, expand, collapse, bumpInteraction, setPref };
 };

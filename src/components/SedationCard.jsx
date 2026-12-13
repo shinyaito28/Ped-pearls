@@ -49,7 +49,7 @@ const SedationCard = () => {
                 {list.map((d, i) => {
                     const rowBg = d.badge === 'contraindicated' ? 'bg-red-50' : '';
                     return (
-                        <div key={i} className={`bg-white border border-slate-200 p-3 rounded flex justify-between items-start shadow-sm ${rowBg}`}>
+                        <div key={i} id={`section-sedation-${i}`} className={`scroll-mt-[var(--nav-offset)] bg-white border border-slate-200 p-3 rounded flex justify-between items-start shadow-sm ${rowBg}`}>
                             <div>
                                 <div className="font-bold text-slate-800">{lang === 'ja' && d.agentJa ? d.agentJa : d.agent}</div>
                                 <div className="text-[10px] text-slate-500">{lang === 'ja' && d.noteJa ? d.noteJa : d.note}</div>

@@ -88,7 +88,7 @@ const HeparinProtamineCard = () => {
         setLoadingUnits(null); setTotalUnits(null); setPumpUnits(null);
         setIncludeHemobag(false); setCopied(false);
         setRatio(1); setConcentration(null); setBoundaryBasis('');
-    }, [weight, age, ageUnit, gender, isPreemie, protocol]);
+    }, [actualDoseContext]);
     const reference = calculateCpbProtamineReference({
         protocol, mode: protamineMode, weight, age, ageUnit,
         hmsCombinedDose: actualInputsCurrent ? hmsCombinedDose : null,

@@ -1,10 +1,9 @@
 // NPO guidelines for elective pediatric anesthesia.
 // Source: ASA Practice Guidelines for Preoperative Fasting (2017),
-// updated by ASA 2023 statement allowing clear liquids to 1-2 hr in healthy children.
-
+// ASA 2023, section 4: insufficient evidence for 1h vs 2h in children.
+// https://doi.org/10.1097/ALN.0000000000004381
 export const npoTypes = [
-    { id: 'clear-2023',  label: 'Clear liquids (ASA 2023)',  labelJa: '清澄液 (ASA 2023)',         hours: 1, detail: 'Healthy children: 1 hr (10 mL/kg max). Updated ASA 2023 statement.', detailJa: '健康な小児: 1 時間 (最大 10 mL/kg)。ASA 2023 改訂声明。' },
-    { id: 'clear',       label: 'Clear liquids (classic)',   labelJa: '清澄液(従来)',           hours: 2, detail: 'Water, apple/cranberry juice (no pulp), Pedialyte, black coffee/tea, sports drinks.', detailJa: '水、リンゴ/クランベリージュース(果肉なし)、Pedialyte、ブラックコーヒー/紅茶、スポーツドリンク。' },
+    { id: 'clear',       label: 'Clear liquids',   labelJa: '清澄液',           hours: 2, detail: 'Water, apple/cranberry juice (no pulp), Pedialyte, black coffee/tea, sports drinks.', detailJa: '水、リンゴ/クランベリージュース(果肉なし)、Pedialyte、ブラックコーヒー/紅茶、スポーツドリンク。' },
     { id: 'breast',      label: 'Breast milk',               labelJa: '母乳',                     hours: 4, detail: 'Human breast milk only.', detailJa: '人乳のみ。' },
     { id: 'formula',     label: 'Formula / non-human milk',  labelJa: '人工乳 / 非人乳',           hours: 6, detail: 'Infant formula, cow / soy / almond milk.', detailJa: '乳児用調製乳、牛乳 / 豆乳 / アーモンドミルク。' },
     { id: 'light',       label: 'Light meal',                labelJa: '軽食',                     hours: 6, detail: 'Toast + clear liquid. No fat or meat.', detailJa: 'トースト + 清澄液。脂肪や肉は不可。' },
@@ -13,16 +12,12 @@ export const npoTypes = [
 
 export const npoSpecialNotes = [
     'Apply only to elective procedures in patients without conditions delaying gastric emptying (e.g. obesity, diabetes, GERD, ileus, head injury).',
-    'For emergency cases assume full stomach and use rapid-sequence induction.',
-    'ASA 2023: in unselected healthy children, 1 hr clear-liquid fasting is reasonable to reduce dehydration / agitation. Local protocol may differ.',
-    'Encourage clear liquids until 2 hr (or 1 hr per local protocol) before surgery — fasting longer than this is not beneficial.'
+    'ASA 2023 found insufficient evidence to favor a 1-hour over a 2-hour interval for children. Verify local policy and aspiration risk.'
 ];
 
 export const npoSpecialNotesJa = [
-    '胃排出遅延を伴う患者(肥満、糖尿病、GERD、イレウス、頭部外傷など)を除く待機手技にのみ適用。',
-    '緊急症例ではフルストマックを想定し迅速導入 (RSI) を使用。',
-    'ASA 2023: 選別されていない健康な小児では脱水 / 興奮軽減のため清澄液絶飲 1 時間が妥当。施設プロトコールにより異なる場合あり。',
-    '手術 2 時間前(または施設プロトコールにより 1 時間前)まで清澄液を促す — それ以上の長時間絶食は有益ではない。'
+    '胃排出遅延のリスクがない患者の待機手技のみが対象です。',
+    'ASA 2023は小児の清澄液について、1時間と2時間のどちらを推奨するか判断する根拠が不十分としています。施設基準と誤嚥リスクを確認してください。'
 ];
 
 export const asaPSClasses = [

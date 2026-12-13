@@ -9,9 +9,18 @@ import { useLanguage } from '../context/LanguageContext';
 // tabs. Specialty entries (NCH manual library) are layered on top via
 // `specialtyEntries` below.
 const SECTIONS = [
+    { id: 'call', tab:'liver', icon:Library, label:'Liver transplant · Index call', labelJa:'肝移植・呼び出し直後', keywords:['liver transplant','肝移植','index call','olt','lt','輸血部'] },
+    { id: 'room', tab:'liver', icon:Library, label:'Liver transplant · OR setup', labelJa:'肝移植・部屋準備', keywords:['belmont','alaris','肝移植準備','部屋準備','or setup'] },
+    { id: 'samples', tab:'liver', icon:Beaker, label:'Liver transplant · Lab tubes', labelJa:'肝移植・採血管', keywords:['採血管','採血','lab tubes'] },
+    { id: 'anhepatic', tab:'liver', icon:Library, label:'Liver transplant · Anhepatic', labelJa:'肝移植・無肝期', keywords:['無肝期','anhepatic'] },
+    { id: 'reperfusion', tab:'liver', icon:Library, label:'Liver transplant · Reperfusion', labelJa:'肝移植・再灌流', keywords:['再灌流','reperfusion'] },
+    { id: 'learn', tab:'rotem', icon:Library, label:'ROTEM · Trace lesson', labelJa:'ROTEM・波形学習', keywords:['rotem','波形','学習','ロテム','fibtem','extem','a10','mcf'] },
+    { id: 'anaphylaxis', tab:'emergency', icon:ShieldAlert, label:'Anaphylaxis / asthma', labelJa:'アナフィラキシー・喘息', keywords:['anaphylaxis','アナフィラキシー','喘息'] },
+    { id: 'last', tab:'emergency', icon:ShieldAlert, label:'Local anesthetic toxicity (LAST)', labelJa:'局所麻酔薬中毒（LAST）', keywords:['last','局麻中毒','局所麻酔薬中毒'] },
+    { id: 'hyperK', tab:'emergency', icon:ShieldAlert, label:'Hyperkalemia / acidosis', labelJa:'高K血症・アシドーシス', keywords:['高k','高カリウム','hyperkalemia','hyperk'] },
     { id: 'emergency',   tab: 'emergency',   icon: ShieldAlert,  label: 'Emergency / Crisis',         keywords: ['crisis', 'code', 'arrest', 'mh', 'malignant hyperthermia', 'last', 'anaphylaxis', 'shock', 'defibrillation', 'cardioversion'] },
-    { id: 'mh',          tab: 'emergency',   icon: ShieldAlert,  label: 'Malignant Hyperthermia protocol', keywords: ['mh', 'malignant hyperthermia', 'dantrolene'] },
-    { id: 'shock',       tab: 'emergency',   icon: ShieldAlert,  label: 'Counter Shock (Defib / Cardioversion)', keywords: ['joule', 'biphasic', 'defib', 'cardioversion', 'shock'] },
+    { id: 'mh',          tab: 'emergency',   icon: ShieldAlert,  label: 'Malignant Hyperthermia protocol', keywords: ['mh', 'malignant hyperthermia', 'dantrolene', '悪性高熱症', 'ダントロレン'] },
+    { id: 'shock',       tab: 'emergency',   icon: ShieldAlert,  label: 'Counter Shock (Defib / Cardioversion)', keywords: ['除細動', '電気ショック', 'カルディオバージョン', 'joule', 'biphasic', 'defib', 'cardioversion', 'shock'] },
     { id: 'fluids',      tab: 'fluids',      icon: Beaker,       label: 'Fluids & Blood products',    keywords: ['maintenance', 'tbv', 'abl', 'albumin', 'rbc', 'platelet', 'hetastarch', 'buffered saline', '4-2-1'] },
     { id: 'tracker',     tab: 'fluids',      icon: Beaker,       label: 'OR Tracker (EBL / IVF / UOP)', keywords: ['ebl', 'tracker', 'blood loss', 'urine', 'output', 'transfusion'] },
     { id: 'airway',      tab: 'airway',      icon: Stethoscope,  label: 'Airway (ETT, LMA, OLV)',     keywords: ['ett', 'lma', 'tube', 'blade', 'olv', 'intubation', 'depth', 'miller', 'mac'] },
@@ -49,14 +58,15 @@ const buildCorpus = () => {
         return {
             kind: 'specialty',
             id: e.id,
-            label: e.title,
+            label: e.title, labelJa: e.titleJa,
             keywords: [
+                e.titleJa || '', e.shortDescriptionJa || '', hub?.labelJa || '',
                 ...(e.tags || []),
                 e.shortDescription || '',
                 hub ? hub.label : '',
             ].join(' '),
             tabHint: hub ? hub.label.toUpperCase() : 'SPECIALTY',
-            nav: { tab: 'specialty', hubId: e.hub },
+            nav: { tab: 'specialty', hubId: e.hub, entryId: e.id },
             emergency: e.emergency,
             icon: Library,
         };
@@ -112,11 +122,11 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
         const drugResults = drugs.filter(d =>
             d.name.toLowerCase().includes(q) ||
             d.cat.toLowerCase().includes(q) ||
-            (d.note && d.note.toLowerCase().includes(q))
+            d.noteJa?.includes(q) || (d.note && d.note.toLowerCase().includes(q))
         ).slice(0, 12);
 
         const sedationResults = sedationList.filter(s =>
-            s.agent.toLowerCase().includes(q) ||
+            s.agent.toLowerCase().includes(q) || s.agentJa?.includes(q) ||
             (s.note && s.note.toLowerCase().includes(q))
         ).slice(0, 6);
 
@@ -132,6 +142,14 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
             );
         }
 
+        // Always put exact emergency shortcuts before fuzzy matches.
+        const direct = SECTIONS.find(s => s.labelJa && s.keywords.includes(q));
+        if (direct) {
+            unifiedHits = [corpus.find(c => c.id === direct.id), ...unifiedHits.filter(c => c.id !== direct.id)];
+        }
+        if (['mh', '悪性高熱症', 'ダントロレン', 'malignant hyperthermia'].includes(q)) {
+            unifiedHits = [corpus.find(c => c.id === 'mh'), ...unifiedHits.filter(c => c.id !== 'mh')];
+        }
         const sectionHits = unifiedHits.filter(h => h.kind === 'section').slice(0, 12);
         const specialtyHits = unifiedHits.filter(h => h.kind === 'specialty').slice(0, 12);
 
@@ -184,11 +202,11 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
                                     return (
                                         <li key={s.id}>
                                             <button
-                                                onClick={() => goto({ tab: s.tab })}
+                                                onClick={() => goto({ tab: s.tab, section: s.id })}
                                                 className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2 text-left"
                                             >
                                                 <Icon size={16} className="text-teal-500" />
-                                                <span className="text-fg font-medium flex-1">{s.label}</span>
+                                                <span className="text-fg font-medium flex-1">{s.id === 'mh' ? t(s.label, '悪性高熱症プロトコル') : t(s.label, s.labelJa)}</span>
                                                 <span className="text-[10px] text-fg-muted uppercase tracking-wide">{s.tab}</span>
                                             </button>
                                         </li>
@@ -212,7 +230,7 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
                                             className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2 text-left"
                                         >
                                             <Library size={16} className={s.emergency ? 'text-red-500' : 'text-teal-500'} />
-                                            <span className="text-fg font-medium flex-1">{s.label}</span>
+                                            <span className="text-fg font-medium flex-1">{s.id === 'mh' ? t(s.label, '悪性高熱症プロトコル') : t(s.label, s.labelJa)}</span>
                                             <span className="text-[10px] text-fg-muted uppercase tracking-wide">{s.tabHint}</span>
                                         </button>
                                     </li>
@@ -231,7 +249,7 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
                                 {results.drugs.map(d => (
                                     <li key={d.id}>
                                         <button
-                                            onClick={() => goto({ tab: 'all_drugs' })}
+                                            onClick={() => goto({ tab: 'all_drugs', drug: d.name })}
                                             className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2 text-left"
                                         >
                                             <Pill size={16} className="text-teal-500" />
@@ -239,8 +257,8 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
                                                 <div className="text-fg font-medium truncate">{d.name}</div>
                                                 <div className="text-[11px] text-fg-muted truncate">{d.cat} • {d.realDose}</div>
                                             </div>
-                                            <div className="text-right whitespace-nowrap">
-                                                <div className="text-fg font-bold">{d.calc}</div>
+                                            <div className="text-right max-w-[50%] break-words">
+                                                <div className="text-fg font-bold"><span className="whitespace-pre-line">{d.hold || d.calc}</span></div>
                                                 {d.requiresInput === 'heparin' && (
                                                     <div className="text-xs text-amber-800 max-w-44 whitespace-normal">
                                                         {t('Needs heparin dose. See Cardiac tab.', 'ヘパリン投与量が必要。Cardiacタブで確認。')}
@@ -267,7 +285,7 @@ const GlobalSearch = ({ onClose, onNavigate }) => {
                                 {results.sedation.map((s, i) => (
                                     <li key={i}>
                                         <button
-                                            onClick={() => goto({ tab: 'sedation' })}
+                                            onClick={() => goto({ tab: 'sedation', section: 'sedation-' + sedationList.indexOf(s) })}
                                             className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2 text-left"
                                         >
                                             <Pill size={16} className="text-indigo-500" />

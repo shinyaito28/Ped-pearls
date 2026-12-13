@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Phone, Snowflake, Activity, Droplet, ShieldAlert, Ban } from 'lucide-react';
 import { mhHotline, mhSigns, mhSignsJa, mhSteps, mhPostAcute, mhPostAcuteJa } from '../data/mh_protocol';
+import { calculationWeight } from '../utils/eligibility';
 import { usePatient } from '../context/PatientContext';
 import { useLanguage } from '../context/LanguageContext';
 import { fmt } from '../utils/calc';
@@ -31,9 +32,8 @@ const stepIcon = (n) => {
 };
 
 const MHProtocolCard = () => {
-    const { weight } = usePatient();
+    const w = calculationWeight(usePatient());
     const { lang, t } = useLanguage();
-    const w = parseFloat(weight) || 0;
 
     const dantroleneFirst = w * 2.5;
     const dantroleneMaint = w * 1;
@@ -47,10 +47,10 @@ const MHProtocolCard = () => {
 
     return (
         <div className="space-y-4">
-            <div className="bg-rose-600 text-white p-4 rounded-lg shadow-lg flex items-center gap-3">
+            <div className="bg-rose-600 text-white p-3 rounded-lg shadow-lg flex flex-wrap items-center gap-3">
                 <AlertTriangle size={32} className="text-yellow-300" />
                 <div className="flex-1">
-                    <h2 className="text-2xl font-black uppercase tracking-wider">{t('Malignant Hyperthermia', '悪性高熱症')}</h2>
+                    <h2 className="text-lg sm:text-2xl font-black uppercase tracking-wide">{t('Malignant Hyperthermia', '悪性高熱症')}</h2>
                     <p className="text-rose-100 text-xs font-medium">{t('Pediatric Anesthesia Pearls — full protocol', '小児麻酔パール — 完全プロトコール')}</p>
                 </div>
                 <a
@@ -72,7 +72,7 @@ const MHProtocolCard = () => {
                 </ul>
             </div>
 
-            {/* Patient-specific quick doses */}
+            {Number.isFinite(w) && w > 0 && (
             <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
                 <h3 className="font-bold text-rose-800 border-b border-rose-200 pb-2 mb-2">
                     {t('Quick doses for this patient', 'この患者の用量')} ({fmt(w)} kg)
@@ -106,6 +106,7 @@ const MHProtocolCard = () => {
                 </div>
             </div>
 
+            )}
             {/* Step-by-step protocol */}
             <div className="space-y-2">
                 {mhSteps.map(s => (

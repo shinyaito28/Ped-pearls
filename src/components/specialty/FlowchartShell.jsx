@@ -42,7 +42,7 @@ export const FlowchartShell = ({
                     {(source || lastReviewed) && (
                         <div className="text-[10px] text-fg-muted flex items-center justify-between pt-2 border-t border-line">
                             {source && <span>{t('Source:', '出典:')} {source}</span>}
-                            {lastReviewed && <span>{t('Reviewed', 'レビュー')} {lastReviewed}</span>}
+                            {lastReviewed && <span>{t('Catalog date · review unconfirmed', '登録月・臨床確認記録なし')} {lastReviewed}</span>}
                         </div>
                     )}
                 </div>

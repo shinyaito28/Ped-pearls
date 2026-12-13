@@ -6,13 +6,20 @@ import DoseBadge from './DoseBadge';
 import InfusionCalcCard from './InfusionCalcCard';
 import ProtamineReferenceCalculator from './ProtamineReferenceCalculator';
 
-const AllDrugsCard = () => {
+const AllDrugsCard = ({ target } = {}) => {
     const drugs = useDrugList('all');
     const { lang, t } = useLanguage();
     const [searchQuery, setSearchQuery] = useState('');
     const [drugCategoryFilter, setDrugCategoryFilter] = useState('All');
     const [view, setView] = useState('list'); // 'list' | 'infusion'
     const [pinnedDrugs, setPinnedDrugs] = useState(['Epinephrine (Cardiac Arrest)', 'Atropine (IV/IO)', 'Succinylcholine (IV)', 'Propofol (Induction)']);
+
+    React.useEffect(() => {
+        if (!target) return;
+        setView(target.section === 'infusion' ? 'infusion' : 'list');
+        setDrugCategoryFilter('All');
+        setSearchQuery(target.drug || '');
+    }, [target]);
 
     const categoryLabels = {
         All: t('All', 'すべて'),
@@ -29,7 +36,7 @@ const AllDrugsCard = () => {
     const categories = Object.keys(categoryLabels);
 
     const filteredDrugs = useMemo(() => {
-        let list = drugs;
+        let list = [...drugs];
         if (drugCategoryFilter !== 'All') {
             list = list.filter(d => d.cat === drugCategoryFilter);
         }
@@ -102,7 +109,7 @@ const AllDrugsCard = () => {
                     return (
                         <div key={d.id} className={`p-3 hover:bg-slate-50 ${rowBg}`}>
                             <div className="flex justify-between items-start">
-                            <div className="flex-1 mr-2">
+                            <div className="flex-1 min-w-0 break-words mr-2">
                                 <div className="font-bold text-sm text-slate-800 flex items-center gap-2 flex-wrap">
                                     <button onClick={() => togglePin(d.name)} className={pinnedDrugs.includes(d.name) ? 'text-amber-500' : 'text-slate-300'}>
                                         <Pin size={14} fill={pinnedDrugs.includes(d.name) ? 'currentColor' : 'none'} />
@@ -113,7 +120,7 @@ const AllDrugsCard = () => {
                                 <div className="text-[10px] text-slate-500">{lang === 'ja' && d.noteJa ? d.noteJa : d.note} ({d.realDose})</div>
                             </div>
                             <div className="text-right flex flex-col items-end gap-1">
-                                <div className="font-bold text-lg text-teal-700 whitespace-nowrap">{d.calc}</div>
+                                <div className="font-bold text-base text-teal-700 break-words"><span className="whitespace-pre-line">{d.hold || d.calc}</span></div>
                                 <div className="text-[10px] text-slate-400 font-mono hidden sm:block">{d.formula}</div>
                                 <DoseBadge badge={d.badge} label={lang === 'ja' && d.badgeLabelJa ? d.badgeLabelJa : d.badgeLabel} compact />
                             </div>

@@ -10,7 +10,7 @@ export const useRotemCpb = (inputs) => {
     const { weight } = usePatient();
     return useMemo(
         () => resolveCpb(inputs, weight),
-        [inputs.heptemCT, inputs.heptemCFT, inputs.heptemMCF, inputs.fibtemMCF, weight]
+        [inputs, weight]
     );
 };
 
@@ -18,7 +18,7 @@ export const useRotemPostCpb = (inputs) => {
     const { weight } = usePatient();
     return useMemo(
         () => resolvePostCpb(inputs, weight),
-        [inputs.extemCT, inputs.a10extem, inputs.a10fibtem, weight]
+        [inputs, weight]
     );
 };
 

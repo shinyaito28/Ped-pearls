@@ -14,21 +14,13 @@ const ICONS = {
     Replace, Bone, Scissors, Dna, Anchor, Library, HeartPulse, Filter, Donut, Clipboard,
 };
 
-const SpecialtyLauncher = ({ initialHubId, onConsumeInitialHub }) => {
-    const [activeHub, setActiveHub] = useState(initialHubId || null);
+const SpecialtyLauncher = ({ target, onLiver }) => {
+    const [activeHub, setActiveHub] = useState(target?.hubId || null);
     const { t } = useLanguage();
-
-    // Allow the parent (Layout) to deep-link into a specific hub once.
-    useEffect(() => {
-        if (initialHubId) {
-            setActiveHub(initialHubId);
-            onConsumeInitialHub?.();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [initialHubId]);
+    useEffect(() => { setActiveHub(target?.hubId || null); }, [target]);
 
     if (activeHub) {
-        return <SpecialtyHubCard hubId={activeHub} onBack={() => setActiveHub(null)} />;
+        return <SpecialtyHubCard onLiver={onLiver} key={activeHub} target={target} hubId={activeHub} onBack={() => setActiveHub(null)} />;
     }
 
     return (

@@ -6,11 +6,19 @@ import { useSwipeBack } from '../../hooks/useSwipeBack';
 import { useLanguage } from '../../context/LanguageContext';
 import ManualCard from './ManualCard';
 
-const SpecialtyHubCard = ({ hubId, onBack }) => {
+const SpecialtyHubCard = ({ hubId, onBack, target, onLiver }) => {
     const hub = findHub(hubId);
     const entries = entriesByHub(hubId);
     const swipeRef = useSwipeBack({ onBack });
     const { t } = useLanguage();
+
+    React.useLayoutEffect(() => {
+        if (!target?.entryId) return;
+        const el = document.getElementById('manual-' + target.entryId);
+        const header = el?.querySelector('button[aria-expanded]');
+        if (header?.getAttribute('aria-expanded') === 'false') header.click();
+        el?.scrollIntoView?.({ block: 'start' });
+    }, [target]);
 
     if (!hub) {
         return (
@@ -38,6 +46,9 @@ const SpecialtyHubCard = ({ hubId, onBack }) => {
                 <p className="text-xs text-fg-soft mt-0.5">{t(hub.description, hub.descriptionJa)}</p>
             </div>
 
+            {hubId === 'transplant' && onLiver && <button className="w-full rounded-xl min-h-12 bg-teal-700 text-white font-bold" onClick={onLiver}>
+                {t('Liver transplant · index call and OR setup', '肝移植・呼び出しから術中まで')} →
+            </button>}
             {entries.length === 0 ? (
                 <div className="bg-surface border border-line rounded-2xl p-8 text-center">
                     <Inbox size={28} className="text-fg-muted mx-auto mb-2" />
@@ -61,9 +72,9 @@ const SpecialtyHubCard = ({ hubId, onBack }) => {
                                     </div>
                                 );
                             }
-                            return <Comp key={entry.id} entry={entry} />;
+                            return <div className="scroll-mt-[var(--nav-offset)]" id={'manual-' + entry.id} key={entry.id}><Comp entry={entry} /></div>;
                         }
-                        return <ManualCard key={entry.id} entry={entry} />;
+                        return <div className="scroll-mt-[var(--nav-offset)]" id={'manual-' + entry.id} key={entry.id}><ManualCard entry={entry} /></div>;
                     })}
                 </div>
             )}

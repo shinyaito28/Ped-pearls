@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { holdCeftriaxone } from '../utils/eligibility';
+import { useLanguage } from '../context/LanguageContext';
 import { usePatient } from '../context/PatientContext';
 import { drugList } from '../data/drugs';
 import { sedationList } from '../data/sedation';
@@ -30,11 +32,9 @@ const matchAgeRule = (rules, ctx) => {
 };
 
 export const useDrugList = (type = 'all') => {
-    const { weight, isTeen, isNeonate, isPreemie, ageMonths, ageYears } = usePatient();
+    const { weight, isTeen, isNeonate, isPreemie, ageMonths, ageYears, ageDays } = usePatient();
+    const { t } = useLanguage();
     const w = parseFloat(weight);
-    // Derive ageDays from months (context exposes months; days = months × 30.4).
-    const ageDays = ageMonths * 30.4;
-
     const processedDrugs = useMemo(() => {
         const list = type === 'sedation' ? sedationList : drugList;
 
@@ -44,6 +44,15 @@ export const useDrugList = (type = 'all') => {
             let activeRule = null;
             let badge = null;
             let badgeLabel = null;
+
+            const held = reason => ({
+                ...d, id: i, calc: '—', formula: '', realDose: '—',
+                badge: 'caution', badgeLabel: reason, hold: reason,
+            });
+            if (!Number.isFinite(ageMonths) || ageMonths < 0) return held(t('Enter age', '年齢を入力'));
+            if (d.dose === 'ceftriaxone_check' && holdCeftriaxone(ageDays, isPreemie)) {
+                return held(t('Neonatal or prematurity review required', '新生児・早産児の条件を確認'));
+            }
 
             // 1) Resolve age-based rules (the new general mechanism).
             if (d.ageRules) {
@@ -63,17 +72,7 @@ export const useDrugList = (type = 'all') => {
                 max = isTeen ? 1.0 : 0.5;
             }
 
-            if (d.dose === 'ceftriaxone_check') {
-                if (isNeonate) {
-                    dose = '0 mg/kg';
-                    max = 0;
-                    badge = 'contraindicated';
-                    badgeLabel = 'CONTRAINDICATED <30 days';
-                } else {
-                    dose = '50 mg/kg';
-                    max = 2000;
-                }
-            }
+            if (d.dose === 'ceftriaxone_check') dose = '50 mg/kg';
 
             if (d.dose === 'apap_iv_age') {
                 // 4-tier acetaminophen IV from the original card:
@@ -113,28 +112,30 @@ export const useDrugList = (type = 'all') => {
                 badgeLabel = `Neonate dose: ${d.neonateDose}`;
             }
 
+            if (badge === 'contraindicated' || activeRule?.contraindicated) {
+                return { ...held(t('Contraindicated', '禁忌')), badge: 'contraindicated', badgeLabel, activeRule };
+            }
             const { result, formula, isInfusion, requiresInput } = calculateDose(dose, w, max, d.min, { doseBasis: d.doseBasis });
 
-            // Special handling for Ceftriaxone neonate msg
-            let finalResult = result;
-            if (d.dose === 'ceftriaxone_check' && isNeonate) {
-                finalResult = 'CONTRAINDICATED';
-            }
+            const finalResult = d.repeat && Number.isFinite(w) && w > 0
+                ? `${t('First', '初回')} ${result.trim()}\n${t('Repeat', '再投与')} ${calculateDose(d.repeat.dose, w, d.repeat.max).result.trim()}`
+                : result;
 
             return {
                 ...d,
                 id: i,
                 calc: finalResult,
-                formula,
+                formula: d.repeat ? `${dose} → ${d.repeat.dose}` : formula,
                 isInfusion,
                 requiresInput,
-                realDose: dose,
+                realDose: d.repeat ? `${dose} → ${d.repeat.dose}` : dose,
                 badge,
                 badgeLabel,
+                badgeLabelJa: activeRule?.labelJa,
                 activeRule
             };
         });
-    }, [weight, isTeen, isNeonate, isPreemie, ageMonths, ageYears, type]);
+    }, [w, isTeen, isNeonate, isPreemie, ageDays, ageMonths, ageYears, type, t]);
 
     return processedDrugs;
 };

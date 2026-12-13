@@ -7,6 +7,8 @@ import { preparation, cpbInputs, postCpbInputs } from '../data/rotem_protocol';
 import { CpbDecisionLadder, PostCpbDecisionTree } from './RotemDecisionTree';
 import RotemTrace from './RotemTrace';
 import RotemTooltip from './RotemTooltip';
+import RotemBasics from './RotemBasics';
+import RotemLearningPanel, { RotemLearningSafety } from './RotemLearningPanel';
 import { fmt } from '../utils/calc';
 
 // Map an input slider id to the props needed to render a mock ROTEM trace
@@ -299,8 +301,13 @@ const CardiacRotemCard = () => {
                 {collapsed ? <ChevronRight size={16} className="text-fg-muted" /> : <ChevronDown size={16} className="text-fg-muted" />}
             </button>
 
+            <RotemLearningSafety />
+
             {!collapsed && (
                 <div className="p-4 space-y-4">
+                    <details className="rounded-xl border border-line"><summary className="p-3 font-bold cursor-pointer">{t('ROTEM · reading the trace','ROTEM・波形の読み方')}</summary><RotemBasics /></details>
+                    <RotemLearningPanel />
+
                     {/* Preparation panel */}
                     <div className="bg-surface-2/60 border border-line rounded-xl p-3">
                         <h4 className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2 text-sm mb-2">

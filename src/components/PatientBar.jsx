@@ -39,7 +39,7 @@ const PatientBar = ({ bumpInteraction, onCollapse, pref, setPref }) => {
                     <input
                         type="number"
                         value={age}
-                        onChange={e => onChangeAndBump(setAge)(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
+                        onChange={e => onChangeAndBump(setAge)(e.target.value === '' ? '' : (Number(e.target.value) < 0 ? '' : Number(e.target.value)))}
                         className="w-16 bg-surface text-fg font-bold text-lg px-2 py-1 rounded-lg outline-none border border-line focus:border-teal-500 text-center"
                         placeholder="0"
                         aria-label="age value"
@@ -65,7 +65,7 @@ const PatientBar = ({ bumpInteraction, onCollapse, pref, setPref }) => {
                 <input
                     type="number"
                     value={height}
-                    onChange={e => onChangeAndBump(setHeight)(Math.max(0, e.target.value))}
+                    onChange={e => onChangeAndBump(setHeight)(e.target.value === '' || Number(e.target.value) <= 0 ? '' : Number(e.target.value))}
                     className="w-full bg-surface text-fg font-bold text-lg px-2 py-1 rounded-lg outline-none border border-line focus:border-teal-500 text-center placeholder:text-fg-muted"
                     placeholder={t('Est.', '推定')}
                     aria-label="height in cm"
@@ -75,7 +75,7 @@ const PatientBar = ({ bumpInteraction, onCollapse, pref, setPref }) => {
             {/* Weight */}
             <div className="flex-1 min-w-[110px]">
                 <label className="text-[10px] text-fg-muted uppercase font-bold mb-0.5 flex justify-between items-center">
-                    <span>{t('Weight (kg)', '体重 (kg)')}</span>
+                    <span>{t('Weight (kg)', '体重 (kg)')} {!isManualWeight && <b className="text-amber-700">{t('Est.', '推定')}</b>}</span>
                     {isManualWeight && (
                         <button
                             onClick={() => { resetToAutoWeight(); bumpInteraction(); }}
@@ -90,7 +90,7 @@ const PatientBar = ({ bumpInteraction, onCollapse, pref, setPref }) => {
                     type="number"
                     step="0.1"
                     value={weight}
-                    onChange={e => onChangeAndBump(setWeight)(Math.max(0, e.target.value))}
+                    onChange={e => onChangeAndBump(setWeight)(e.target.value === '' || Number(e.target.value) <= 0 ? '' : Number(e.target.value))}
                     className={`w-full bg-surface font-bold text-lg px-2 py-1 rounded-lg outline-none border focus:border-teal-500 text-center ${isManualWeight ? 'text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700' : 'text-fg border-line'}`}
                     aria-label="weight in kg"
                 />

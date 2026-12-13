@@ -18,7 +18,7 @@ const renderInline = (text) => {
     });
 };
 
-const renderBody = (body) => {
+export const renderBody = (body) => {
     if (!body) return null;
     const lines = body.split('\n');
     const blocks = [];
@@ -90,6 +90,7 @@ const ManualCard = ({ entry, defaultCollapsed = true, onNavigate }) => {
 
             {!collapsed && (
                 <div className="p-4 space-y-3">
+                    <p className="text-xs text-amber-800 bg-amber-50 rounded-lg p-2">{entry.clinicalReviewDate ? t('Clinical review', '臨床確認日') + ' ' + entry.clinicalReviewDate : t('Clinical review unconfirmed. Verify the source before use.', '臨床確認の記録がありません。使用前に原資料を確認してください。')}</p>
                     {(entry.sections || []).map((sec, i) => {
                         const s = emphasisStyle(sec.emphasis);
                         return (
@@ -124,7 +125,7 @@ const ManualCard = ({ entry, defaultCollapsed = true, onNavigate }) => {
 
                     <div className="text-[10px] text-fg-muted flex items-center justify-between pt-1 border-t border-line">
                         <span>Source: {entry.source}</span>
-                        <span>Reviewed {entry.lastReviewed}</span>
+                        <span>{t('Catalog date', '登録月')} {entry.lastReviewed}</span>
                     </div>
                 </div>
             )}

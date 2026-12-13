@@ -109,7 +109,7 @@ describe('Infusion concentration dimensions', () => {
         fireEvent.change(screen.getByRole('combobox'), { target: { value: '3' } });
         expect(screen.getByText('0.75')).toBeVisible();
         const rows = within(screen.getByRole('table')).getAllByRole('row');
-        expect(rows.slice(1).map(row => within(row).getAllByRole('cell')[1].textContent)).toEqual(['0.45', '1.7', '3.0']);
+        expect(rows.slice(1).map(row => within(row).getAllByRole('cell')[1].textContent)).toEqual(['0.45', '1.725', '3.0']);
         fireEvent.click(screen.getByRole('button', { name: 'copy' }));
         expect(writeText).toHaveBeenCalledWith('Vasopressin: 0.50 mU/kg/min = 0.75 mL/hr (0.4 U/mL, 10 kg)');
         fireEvent.click(screen.getAllByRole('button')[1]);

@@ -74,9 +74,9 @@ const AirwayCard = () => {
                 </div>
             </div>
 
-            <CatheterCard />
+            <div className="scroll-mt-[var(--nav-offset)]" id="section-catheter"><CatheterCard /></div>
 
-            <DifficultAirwayCard />
+            <div className="scroll-mt-[var(--nav-offset)]" id="section-difficult"><DifficultAirwayCard /></div>
         </div>
     );
 };

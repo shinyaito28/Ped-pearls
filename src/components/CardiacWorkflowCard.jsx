@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useCaseField } from '../context/CaseContext';
 import { ListChecks, ChevronDown, ChevronRight, Plane, Check, Copy } from 'lucide-react';
 import { timelinePhases, travelChecklist } from '../data/cardiac_timeline';
 import { useLanguage } from '../context/LanguageContext';
-
-const STORAGE_TIMELINE = 'ped_pearls_cardiac_timeline_state';
-const STORAGE_TRAVEL   = 'ped_pearls_cardiac_travel_state';
 
 // ---------------------------------------------------------------------------
 // TRAVEL pneumonic widget
@@ -12,15 +10,8 @@ const STORAGE_TRAVEL   = 'ped_pearls_cardiac_travel_state';
 
 const TravelChecklistWidget = () => {
     const { lang, t } = useLanguage();
-    const [checks, setChecks] = useState(() => {
-        try { return JSON.parse(localStorage.getItem(STORAGE_TRAVEL)) || {}; }
-        catch { return {}; }
-    });
+    const [checks, setChecks] = useCaseField('travel', {});
     const [expanded, setExpanded] = useState(null);
-
-    useEffect(() => {
-        try { localStorage.setItem(STORAGE_TRAVEL, JSON.stringify(checks)); } catch { /* noop */ }
-    }, [checks]);
 
     const toggle = (key) => setChecks(p => ({ ...p, [key]: !p[key] }));
     const reset = () => setChecks({});
@@ -85,16 +76,9 @@ const TravelChecklistWidget = () => {
 const CardiacWorkflowCard = () => {
     const { lang, t } = useLanguage();
     const [collapsed, setCollapsed] = useState(true);
-    const [done, setDone] = useState(() => {
-        try { return JSON.parse(localStorage.getItem(STORAGE_TIMELINE)) || {}; }
-        catch { return {}; }
-    });
+    const [done, setDone] = useCaseField('timeline', {});
     const [openPhase, setOpenPhase] = useState(timelinePhases[0].id);
     const [copied, setCopied] = useState(false);
-
-    useEffect(() => {
-        try { localStorage.setItem(STORAGE_TIMELINE, JSON.stringify(done)); } catch { /* noop */ }
-    }, [done]);
 
     const toggle = (key) => setDone(p => ({ ...p, [key]: !p[key] }));
     const resetAll = () => setDone({});

@@ -1,6 +1,10 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
+import { useCaseSession, CaseBoundary } from './CaseContext';
+
 const PatientContext = createContext();
+const validProfile = p => Number.isFinite(p?.age) && p.age >= 0 && ['days','months','years'].includes(p.ageUnit)
+    && Number.isFinite(p.weight) && p.weight > 0 && ['male','female'].includes(p.gender);
 
 export const usePatient = () => {
     const context = useContext(PatientContext);
@@ -21,13 +25,19 @@ export const PatientProvider = ({ children }) => {
 
     // --- State: Profiles (Saved Settings) ---
     const [savedProfiles, setSavedProfiles] = useState(() => {
-        const saved = localStorage.getItem('ped_pearls_profiles');
-        return saved ? JSON.parse(saved) : [];
+        try {
+            const list = JSON.parse(localStorage.getItem('ped_pearls_profiles'));
+            return Array.isArray(list) ? list.filter(p => p?.data && typeof p.name === 'string') : [];
+        } catch { return []; }
     });
-
-    useEffect(() => {
-        localStorage.setItem('ped_pearls_profiles', JSON.stringify(savedProfiles));
-    }, [savedProfiles]);
+    const [profileError, setProfileError] = useState(false);
+    const storeProfiles = profiles => {
+        try {
+            localStorage.setItem('ped_pearls_profiles', JSON.stringify(profiles));
+            setSavedProfiles(profiles);
+            setProfileError(false);
+        } catch { setProfileError(true); }
+    };
 
     // --- Helpers ---
     const getAgeInMonths = () => {
@@ -121,26 +131,12 @@ export const PatientProvider = ({ children }) => {
         return 10;
     };
 
-    const calculateStandardWeight = (ageVal, unit) => {
-        let ageInMo = 0;
-        if (unit === 'years') ageInMo = parseFloat(ageVal) * 12;
-        else if (unit === 'months') ageInMo = parseFloat(ageVal);
-        else if (unit === 'days') ageInMo = parseFloat(ageVal) / 30.4;
+    const idealWeight = Number.isFinite(ageMonths) && ageMonths >= 0
+        ? Number(getInterpolatedWeight(ageMonths, gender).toFixed(1)) : NaN;
 
-        if (isNaN(ageInMo)) return 10;
-
-        // Use CDC Data
-        const w = getInterpolatedWeight(ageInMo, gender);
-        return parseFloat(w.toFixed(1));
-    };
-
-    // Auto-update weight when age changes, unless manual
     useEffect(() => {
-        if (!isManualWeight && Number.isFinite(ageMonths) && ageMonths >= 0) {
-            const w = calculateStandardWeight(age, ageUnit);
-            setWeight(w);
-        }
-    }, [age, ageUnit, gender, isManualWeight]);
+        if (!isManualWeight && Number.isFinite(idealWeight)) setWeight(idealWeight);
+    }, [idealWeight, isManualWeight]);
 
     const handleManualWeightChange = (val) => {
         setIsManualWeight(true);
@@ -149,50 +145,41 @@ export const PatientProvider = ({ children }) => {
 
     const resetToAutoWeight = () => {
         setIsManualWeight(false);
-        if (Number.isFinite(ageMonths) && ageMonths >= 0) setWeight(calculateStandardWeight(age, ageUnit));
+        if (Number.isFinite(idealWeight)) setWeight(idealWeight);
     };
 
-    // --- Profile Management ---
-    const saveProfile = (extraData = {}) => {
-        const newProfile = {
+    const [height, setHeight] = useState('');
+    const [manualHeight, setManualHeight] = useState(false);
+    const data = React.useMemo(() => ({
+        age, ageUnit, weight, height, gender, isPreemie, isManualWeight, manualHeight
+    }), [age, ageUnit, weight, height, gender, isPreemie, isManualWeight, manualHeight]);
+
+    const restore = d => {
+        setAge(d?.age ?? '');
+        setAgeUnit(d?.ageUnit ?? 'years');
+        setGender(d?.gender ?? 'male');
+        setIsPreemie(d?.isPreemie === true);
+        // Legacy profiles did not record the origin of the weight. Require re-entry.
+        const legacy = d && typeof d.isManualWeight !== 'boolean';
+        setIsManualWeight(legacy || d?.isManualWeight === true);
+        setWeight(legacy ? '' : d?.weight ?? '');
+        setManualHeight(d?.manualHeight === true);
+        setHeight(d?.height ?? '');
+    };
+    const session = useCaseSession(data, restore);
+    const canSave = validProfile(data);
+    const saveProfile = () => {
+        if (!canSave) return;
+        storeProfiles([...savedProfiles, {
             id: Date.now(),
             name: `${gender === 'male' ? 'M' : 'F'} / ${weight}kg / ${age}${ageUnit} ${isPreemie ? '(Preemie)' : ''}`,
-            data: { weight, age, ageUnit, gender, isPreemie, ...extraData }
-        };
-        setSavedProfiles(prev => [...prev, newProfile]);
+            data,
+        }]);
     };
-
-    const loadProfile = (profile) => {
-        const d = profile.data;
-        if (d.weight) {
-            setWeight(d.weight);
-            setIsManualWeight(true);
-        }
-        if (d.age) setAge(d.age);
-        if (d.ageUnit) setAgeUnit(d.ageUnit);
-        if (d.gender) setGender(d.gender);
-        if (d.isPreemie !== undefined) setIsPreemie(d.isPreemie);
-        return d;
+    const loadProfile = profile => {
+        if (validProfile(profile?.data)) session.switchCase(profile.data);
     };
-
-    const deleteProfile = (id) => {
-        setSavedProfiles(prev => prev.filter(p => p.id !== id));
-    };
-
-    // --- State: Height & Derived ---
-    const [height, setHeight] = useState(''); // cm
-    const [manualHeight, setManualHeight] = useState(false);
-
-    // IBW Calculation (Traub-Johnson / Devine) - Simplified for Peds
-    // Ideal Body Weight is controversial in peds. 
-    // We will use standard growth chart 50th percentile estimation for "Ideal" if only age is known (which we essentially already do with 'auto weight').
-    // If Height is known, we can use:
-    // IBW = 50th percentile weight for that height (Height-Weight method preferred in Peds)
-    // For this app, simply exposing the CDC 50% weight (which is our `weight` when auto) IS the IBW essentially.
-    // But for obese kids, we need a way to see "Ideal" vs "Actual".
-
-    // Let's assume 'weight' state is the ACTUAL weight used for calculations.
-    // We will add a read-only 'idealWeight' derived from Age (CDC 50%) or Height.
+    const deleteProfile = id => storeProfiles(savedProfiles.filter(p => p.id !== id));
 
     // Height estimation (if not provided): formula age x 6 + 77 (for 2-12y) or similar approximation?
     // Better to just use CDC length/stature tables if we had them. 
@@ -203,17 +190,6 @@ export const PatientProvider = ({ children }) => {
         return 160; // teen
     };
 
-    const currentHeight = manualHeight && height ? parseFloat(height) : estimateHeight(ageYears);
-
-    // Lean Body Weight (James Formula is for adults, not peds).
-    // For Peds, LBW is often approx by BMI charts or specific formulas (Peters).
-    // Simple logic: LBW generally not exceeding IBW by much. 
-    // We will placeholder LBW as 1.2 * IBW or just 20-30% less than ABW if obese?
-    // Actually, PALS recommends using ABW for most drugs, IBW for some.
-    // We will provide IBW (based on 50th percentile for Age) as the reference.
-
-    const idealWeight = calculateStandardWeight(age, ageUnit);
-    // Note: calculateStandardWeight uses the CDC 50th percentile table we already have.
 
     // Update Height when Age changes (if auto)
     useEffect(() => {
@@ -238,10 +214,11 @@ export const PatientProvider = ({ children }) => {
             height, setHeight: handleHeightChange,
             idealWeight,
             isPreemie, setIsPreemie,
-            savedProfiles, saveProfile, loadProfile, deleteProfile,
+            savedProfiles, saveProfile, loadProfile, deleteProfile, canSave, validProfile, profileError,
+            session, manualHeight, ageDays: getAgeInDays(),
             ageMonths, ageYears, isNeonate, isTeen
         }}>
-            {children}
+            <CaseBoundary session={session}>{children}</CaseBoundary>
         </PatientContext.Provider>
     );
 };

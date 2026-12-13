@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useCaseField } from '../../context/CaseContext';
 import { MapPin, RotateCcw, Check } from 'lucide-react';
 import { FlowchartShell, Section, Bullets } from './FlowchartShell';
-import { introSteps, introStepsJa, checklist, checklistJa, closing, closingJa, STORAGE_KEY } from '../../data/specialty/flowcharts/imri_checklist';
+import { introSteps, introStepsJa, checklist, checklistJa, closing, closingJa } from '../../data/specialty/flowcharts/imri_checklist';
 import { useLanguage } from '../../context/LanguageContext';
 
 const ImriChecklistCard = ({ entry }) => {
@@ -10,19 +11,11 @@ const ImriChecklistCard = ({ entry }) => {
     const items = lang === 'ja' ? checklistJa : checklist;
     const closeMsg = lang === 'ja' ? closingJa : closing;
 
-    const [checked, setChecked] = useState(() => {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) return JSON.parse(raw);
-        } catch { /* ignore */ }
-        return Array(checklist.length).fill(false);
-    });
+    const blank = Array(checklist.length).fill(false);
+    const [saved, setChecked] = useCaseField('imri', blank);
+    const checked = saved.length === blank.length ? saved : blank;
 
-    useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch { /* ignore */ }
-    }, [checked]);
-
-    const toggle = (i) => setChecked(prev => prev.map((v, idx) => idx === i ? !v : v));
+    const toggle = (i) => setChecked(checked.map((v, idx) => idx === i ? !v : v));
     const reset = () => setChecked(Array(checklist.length).fill(false));
 
     const completed = checked.filter(Boolean).length;
@@ -73,7 +66,7 @@ const ImriChecklistCard = ({ entry }) => {
                         <Check size={16} /> {closeMsg}
                     </div>
                 ) : (
-                    <div>{closeMsg}</div>
+                    <div>{t('Checklist incomplete', '未確認の項目があります')}</div>
                 )}
             </Section>
         </FlowchartShell>

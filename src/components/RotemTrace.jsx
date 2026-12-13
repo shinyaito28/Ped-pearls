@@ -100,13 +100,9 @@ const RotemTrace = ({
     const { t } = useLanguage();
     const colour = ASSAY_COLOURS[assay] || ASSAY_COLOURS.HEPTEM;
 
-    const pad = { l: 18, r: 6, t: 6, b: 14 };
-    const bounds = {
-        x0: pad.l,
-        y0: pad.t,
-        w: width - pad.l - pad.r,
-        h: height - pad.t - pad.b
-    };
+    const bounds = useMemo(() => ({
+        x0: 18, y0: 6, w: width - 24, h: height - 20
+    }), [width, height]);
     const yMid = bounds.y0 + bounds.h / 2;
     const ampScale = (bounds.h / 2) / ampMax;
     const tMaxMin = 60;
@@ -114,7 +110,7 @@ const RotemTrace = ({
 
     const missile = useMemo(
         () => buildMissilePath({ ctSec: ct, cftSec: cft, mcf, ampMax, tMaxMin }, bounds),
-        [ct, cft, mcf, ampMax, bounds.x0, bounds.y0, bounds.w, bounds.h]
+        [ct, cft, mcf, ampMax, bounds]
     );
 
     const ctMin = ct / 60;

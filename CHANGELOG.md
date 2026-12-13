@@ -11,6 +11,10 @@ Source of truth for drug data is `original_pictures/IMG_0061-0068.HEIC` (Nationw
 
 Ideas / TODOs for the next release. Move them to a numbered version when shipped.
 
+### Refinement — Physio tab SBP hypotension threshold computed (PALS)
+
+- **`CorrectionsCard` SBP cell now computes the PALS hypotension threshold from the patient's age** instead of rendering the literal placeholder `<70 + (2x age)`. For 1–10 yr the value renders as `<76` (3 yr), `<84` (7 yr), etc.; neonate / infant / ≥10 yr keep the static PALS thresholds (<60 / <70 / <90). The sub-label below the value now shows the rationale — `70 + 2×N yr` for the 1–10 yr band (language-neutral) or `PALS <60 (term neonate)` / `PALS <70 (infant)` / `PALS <90 (≥10 yr)` with EN/JA translations for the static bands. SBP boundary corrected to PALS-strict 10 yr (was 12 yr); HR/RR buckets unchanged. Files: [src/data/vitals.js](src/data/vitals.js), [src/components/CorrectionsCard.jsx](src/components/CorrectionsCard.jsx).
+
 ### Phase 7 — NCH Sharepoint manual library integration (Phase 0 + 1)
 
 The full NCH Sharepoint anesthesia manual library (158 files / 26 subspecialties) is now available locally under `original_pictures/Sharepoint/` (gitignored). The app gains a **new top-level Specialty tab** that opens a launchpad of 12 subspecialty hubs; each hub renders its protocols using a consistent collapsible-card scaffold. Existing 9 tabs are unchanged — Specialty is added as the 10th, preserving every prior workflow at the same tap depth.
@@ -95,6 +99,29 @@ Following Phase 0 + 1 (infrastructure + 8 flowchart cards), Phases 2-4 fill all 
 - Optional offline cache audit — make sure `original_pictures` are *not* in the SW precache (they're 1 MB each).
 
 ---
+
+## [0.6.0] - 2026-12-13 (local candidate)
+
+- Added the NCH pediatric liver transplant checklist and phase reference in English and Japanese. The May 4, 2021 manual takes precedence over the teaching deck. Both estimates are shown where pump counts and anhepatic duration differ.
+- Flagged ambiguous weight bands and dosing units. Liver checklists reset with the patient. Opening a different phase does not mark a task complete.
+- Added emergency group filters and bilingual search shortcuts, plus an independent ROTEM trace lesson in Liver, Crisis and Cardiac. Cardiac dosing rules are unchanged. See [ROTEM interpretation](https://pmc.ncbi.nlm.nih.gov/articles/PMC6676023/) and [pediatric liver transplantation](https://pmc.ncbi.nlm.nih.gov/articles/PMC9790550/).
+
+## [0.5.0] - 2026-12-13 (local candidate)
+
+The public build at `534c63c` identifies itself as 0.3.0 in package.json. Version 0.4.0 is already listed below. This candidate also retains the local ROTEM learning panel.
+
+### Fixed
+
+- Isolated maternal weight. Restored day zero, height and estimated weight correctly. Added explicit new-case and resume controls for tab-scoped checks, OR records and Hb values.
+- Unified ABL inputs, warnings and copy. Preserved small infusion rates and reset reverse input on drug or weight changes.
+- Withheld conflicting individual dose results, separated rescue stages, and applied history checks to selected dental prophylaxis regimens.
+- Corrected elapsed interval timing and required explicit OSA responses. Added direct crisis search in English and Japanese.
+- Displayed review status, build identity and storage controls. Enabled zoom, removed the large PNG from precaching and added lint checks to deployment.
+
+### Clinical review pending
+
+- Check staged values against [AHA/AAP tachyarrhythmia](https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-PALS-Tachyarrhythmia-250117.pdf) and [cardiac arrest](https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-PALS-CA-250123.pdf). Local device review thresholds require confirmation.
+- Verify [selected dental regimens](https://www.heart.org/-/media/files/health-topics/infective%20endocarditis/infective-endocarditis-wallet-card.pdf), [ceftriaxone precautions](https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=7bed9b33-29e3-4f04-9766-43a21c7ad47a&type=display) and [fasting guidance](https://www.guidelinecentral.com/guideline/2405321/). The 30-day display hold is a conservative app setting.
 
 ## [0.4.0] - 2026-04-25 — Phase 5: Cardiac anesthesia (kickoff) — ROTEM decision tree
 

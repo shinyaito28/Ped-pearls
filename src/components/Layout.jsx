@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import {
     Baby, Save, Droplet, Stethoscope, Brain, Anchor, Calculator, Syringe,
-    ClipboardList, AlertTriangle, Search, HeartPulse, Library
+    ClipboardList, AlertTriangle, Search, HeartPulse, Library, ClipboardCheck
 } from 'lucide-react';
 import { usePatient } from '../context/PatientContext';
 import { useLanguage } from '../context/LanguageContext';
+import LiverCard from './LiverCard';
+import RotemBasics from './RotemBasics';
 import ProfileModal from './ProfileModal';
 import ThemeToggle from './ThemeToggle';
 import GlobalSearch from './GlobalSearch';
@@ -41,16 +43,17 @@ const SpecialtyLauncher = lazy(() => import('./specialty/SpecialtyLauncher'));
 // tap any header to expand the section you need.
 const CardiacTabContent = () => (
     <>
-        <CardiacWorkflowCard />
-        <CardiacRoomSetupCard />
-        <HeparinProtamineCard />
-        <TransfusionProtocolCard />
-        <CardiacRotemCard />
+        <div id="section-travel" className="scroll-mt-[var(--nav-offset)]"><CardiacWorkflowCard /></div>
+        <div id="section-roomsetup" className="scroll-mt-[var(--nav-offset)]"><CardiacRoomSetupCard /></div>
+        <div id="section-heparin" className="scroll-mt-[var(--nav-offset)]"><HeparinProtamineCard /></div>
+        <div id="section-transfusion" className="scroll-mt-[var(--nav-offset)]"><TransfusionProtocolCard /></div>
+        <div id="section-cardiac" className="scroll-mt-[var(--nav-offset)]"><CardiacRotemCard /></div>
     </>
 );
 
 const tabs = [
     { id: 'emergency',   label: 'Crisis',   labelJa: '救急',     icon: AlertTriangle, accent: 'red' },
+    { id: 'liver',       label: 'Liver',     labelJa: '肝移植',   icon: ClipboardCheck, accent: 'teal' },
     { id: 'fluids',      label: 'Fluids',   labelJa: '輸液',     icon: Droplet,       accent: 'teal' },
     { id: 'airway',      label: 'Airway',   labelJa: '気道',     icon: Stethoscope,   accent: 'sky' },
     { id: 'sedation',    label: 'Sedation', labelJa: '鎮静',     icon: Brain,         accent: 'indigo' },
@@ -63,15 +66,30 @@ const tabs = [
 ];
 
 const Layout = () => {
-    const { weight } = usePatient();
+    const { weight, session } = usePatient();
     const { lang, toggleLang, t } = useLanguage();
 
     const [showProfiles, setShowProfiles] = useState(false);
     const [showSearch, setShowSearch] = useState(false);
-    const [activeTab, setActiveTab] = useState('fluids');
-    // Deep-link target for the Specialty tab — set when a cross-link from
-    // another tab (e.g. Crisis) jumps directly into a specific hub.
-    const [specialtyDeepLink, setSpecialtyDeepLink] = useState(null);
+    const [activeTab, setActiveTab] = useState(() => Object.values(session.records.liverPrep || {}).some(Boolean) ? 'liver' : 'fluids');
+    const { setRecords } = session;
+    const [target, setTarget] = useState(null);
+    const navigate = useCallback(nav => {
+        setTarget(previous => ({ ...nav, visit: (previous?.visit ?? 0) + 1 }));
+        if (nav.tab === 'liver' && nav.section) {
+            setRecords(prev => ({ ...prev, liverPage: nav.section }));
+        }
+        setActiveTab(nav.tab);
+    }, [setRecords]);
+    const navigateToSpecialty = useCallback((hubId, entryId) => navigate({ tab: 'specialty', hubId, entryId }), [navigate]);
+    useLayoutEffect(() => {
+        document.documentElement.scrollTop = 0;
+        if (!target?.section || activeTab === 'liver') return;
+        const section = document.getElementById('section-' + target.section);
+        const header = activeTab === 'cardiac' && section?.querySelector('button[aria-expanded]');
+        if (header && header.getAttribute('aria-expanded') === 'false') header.click();
+        section?.scrollIntoView?.({ block: 'start' });
+    }, [target, activeTab]);
 
     // Triple-tap on the brand logo flips the language. Hidden by design —
     // shareable in English, but the user can switch to JA for personal use.
@@ -91,51 +109,59 @@ const Layout = () => {
         }
     }, [toggleLang]);
 
-    const navigateToSpecialty = useCallback((hubId) => {
-        setSpecialtyDeepLink(hubId);
-        setActiveTab('specialty');
-    }, []);
-
     const w = parseFloat(weight);
-    const isWeightValid = !isNaN(w) && w > 0;
+    const isWeightValid = Number.isFinite(w) && w > 0;
 
     const { mode, pref, expand, collapse, bumpInteraction, setPref } =
-        useCollapsibleBar({ canCollapse: isWeightValid });
+        useCollapsibleBar({
+            canCollapse: session.valid && !session.changed,
+            stableView: ['emergency', 'liver', 'rotem'].includes(activeTab) ? activeTab : null,
+        });
 
     // Cmd / Ctrl + K opens global search.
     useEffect(() => {
         const onKey = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                setShowSearch(true);
+                if (!session.changed) setShowSearch(true);
             }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [session.changed]);
 
-    const renderContent = useCallback(() => {
+    const renderContent = () => {
+        if (!session.valid && ['fluids', 'airway', 'sedation', 'regional', 'corrections', 'cardiac'].includes(activeTab)) {
+            return <p role="status" className="p-4 text-fg">{t('Enter age and a positive weight to use these calculators.', '計算には年齢と0より大きい体重を入力してください。')}</p>;
+        }
         switch (activeTab) {
-            case 'emergency': return <EmergencyCard navigateToSpecialty={navigateToSpecialty} />;
+            case 'emergency': return <EmergencyCard key={target?.visit} initialView={target?.section}
+                onLearn={() => navigate({tab:'rotem', from:'emergency'})} onLiver={() => navigate({tab:'liver'})}
+                navigateToSpecialty={navigateToSpecialty} />;
+            case 'liver': return <LiverCard key={target?.visit} page={session.records.liverPage || 'call'}
+                go={section => navigate({tab:'liver', section})} onLearn={() => navigate({tab:'rotem', from:'liver'})}/>;
+            case 'rotem': return <>
+                <button className="min-h-11 font-bold text-teal-700 dark:text-teal-300" onClick={() => navigate({tab:target.from || 'liver'})}>
+                    ← {target.from === 'liver' ? t('Liver transplant','肝移植') : t('Back','戻る')}
+                </button>
+                <RotemBasics liver={target.from === 'liver'} />
+            </>;
             case 'fluids': return <FluidCard />;
             case 'airway': return <AirwayCard />;
             case 'sedation': return <SedationCard />;
             case 'regional': return <RegionalCard />;
             case 'corrections': return <CorrectionsCard />;
             case 'cardiac': return <CardiacTabContent />;
-            case 'all_drugs': return <AllDrugsCard />;
-            case 'reference': return <ReferenceCard />;
+            case 'all_drugs': return <AllDrugsCard target={target} />;
+            case 'reference': return <ReferenceCard target={target} />;
             case 'specialty': return (
                 <Suspense fallback={<div className="p-8 text-center text-fg-muted text-sm">{t('Loading specialty hub…', '専門ハブを読み込み中…')}</div>}>
-                    <SpecialtyLauncher
-                        initialHubId={specialtyDeepLink}
-                        onConsumeInitialHub={() => setSpecialtyDeepLink(null)}
-                    />
+                    <SpecialtyLauncher target={target} onLiver={() => navigate({tab:'liver'})} />
                 </Suspense>
             );
             default: return <FluidCard />;
         }
-    }, [activeTab, specialtyDeepLink, navigateToSpecialty]);
+    };
 
     // Measure the responsive header so sticky tabs stay below patient controls.
     const headerRef = useRef(null);
@@ -182,7 +208,7 @@ const Layout = () => {
 
                         <div className="flex items-center gap-1.5">
                             <button
-                                onClick={() => setShowSearch(true)}
+                                disabled={session.changed} onClick={() => setShowSearch(true)}
                                 aria-label="search"
                                 title={t('Search (⌘K / Ctrl+K)', '検索 (⌘K / Ctrl+K)')}
                                 className="hidden sm:flex items-center gap-1.5 bg-surface-2 px-2.5 py-1.5 rounded-lg border border-line text-fg-soft hover:border-teal-500 transition-colors text-xs font-medium tap-target"
@@ -192,7 +218,7 @@ const Layout = () => {
                                 <kbd className="ml-1 text-[10px] font-mono bg-surface px-1 py-0.5 rounded border border-line text-fg-muted">⌘K</kbd>
                             </button>
                             <button
-                                onClick={() => setShowSearch(true)}
+                                disabled={session.changed} onClick={() => setShowSearch(true)}
                                 aria-label="search-mobile"
                                 className="sm:hidden bg-surface-2 p-2 rounded-lg border border-line text-fg-soft tap-target"
                             >
@@ -207,7 +233,7 @@ const Layout = () => {
                                 title="Saved profiles"
                                 className="bg-surface-2 p-2 rounded-lg border border-line text-teal-600 dark:text-teal-400 hover:border-teal-500 transition-colors tap-target"
                             >
-                                <Save size={16} />
+                                <Save size={16} /><span className="sr-only">{t('Profiles and new case', 'プロフィール・新規症例')}</span>
                             </button>
                         </div>
                     </div>
@@ -251,7 +277,8 @@ const Layout = () => {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
+                                onClick={() => { if (!isActive) navigate({ tab: tab.id }); else document.documentElement.scrollTop = 0; }}
+                                aria-current={isActive ? 'page' : undefined}
                                 aria-label={tab.label}
                                 className={`flex-shrink-0 sm:flex-1 min-w-[68px] py-2.5 px-1 text-[10px] font-bold flex flex-col items-center gap-0.5 border-b-2 transition-all tap-target snap-start whitespace-nowrap leading-tight ${
                                     isActive
@@ -268,25 +295,26 @@ const Layout = () => {
             </div>
 
             {/* ==================== CONTENT ==================== */}
-            <main className="max-w-5xl mx-auto px-3 sm:px-4 py-5 space-y-6">
-                {renderContent()}
+            <main style={{ '--nav-offset': (headerHeight + 76) + 'px' }} className="max-w-5xl mx-auto px-3 sm:px-4 py-5 space-y-6">
+                {session.changed ? (
+                    <section className="bg-amber-50 text-amber-900 rounded-xl border border-amber-300 p-4 space-y-3" role="alert">
+                        <h2 className="font-bold">{t('Patient details changed', '患者情報が変わりました')}</h2>
+                        <p>{t('Confirm the same case before using previous records. A new case clears the log and checks.', '記録を引き継ぐ場合は同じ症例か確認してください。新規症例では術中記録とチェックを消去します。')}</p>
+                        <button className="bg-teal-700 text-white rounded-lg p-3 disabled:opacity-50" disabled={!session.valid} onClick={session.acceptEdit}>{t('Same case', '同じ症例')}</button>
+                        <button className="ml-2 p-3 border rounded-lg" onClick={() => session.switchCase(null)}>{t('New case', '新規症例')}</button>
+                    </section>
+                ) : renderContent()}
 
                 <footer className="text-center pt-10 text-[10px] text-fg-muted">
                     {t("Based on Nationwide Children's Pediatric Anesthesia Pearls (2021)", "Nationwide Children's 小児麻酔パール 2021 ベース")}<br />
-                    {t('Always verify doses clinically.', '用量は必ず臨床的に確認してください。')} <span className="font-mono">v0.2-redesign</span>
+                    {t('Always verify doses clinically.', '用量は必ず臨床的に確認してください。')} <span className="font-mono">{typeof __RELEASE__ === 'undefined' ? 'test' : __RELEASE__}</span>
                 </footer>
             </main>
 
-            {showSearch && (
+            {showSearch && !session.changed && (
                 <GlobalSearch
                     onClose={() => setShowSearch(false)}
-                    onNavigate={(nav) => {
-                        if (nav.tab === 'specialty' && nav.hubId) {
-                            navigateToSpecialty(nav.hubId);
-                        } else {
-                            setActiveTab(nav.tab);
-                        }
-                    }}
+                    onNavigate={nav => navigate(nav.tab === 'rotem' ? {...nav, from:activeTab === 'rotem' ? target.from : activeTab} : nav)}
                 />
             )}
         </div>

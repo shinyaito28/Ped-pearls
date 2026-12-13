@@ -9,10 +9,12 @@ const NPOGuidelineCard = () => {
     const [lastIntake, setLastIntake] = useState(''); // 'YYYY-MM-DDTHH:mm'
     const [now, setNow] = useState(() => new Date());
 
-    // Re-tick every 30s so the elapsed/remaining display stays current.
+    // Refresh on foregrounding as mobile browsers throttle background timers.
     useEffect(() => {
-        const id = setInterval(() => setNow(new Date()), 30000);
-        return () => clearInterval(id);
+        const tick = () => setNow(new Date());
+        const id = setInterval(tick, 1000);
+        document.addEventListener('visibilitychange', tick);
+        return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
     }, []);
 
     const selected = npoTypes.find(tt => tt.id === selectedId);
@@ -24,12 +26,13 @@ const NPOGuidelineCard = () => {
         if (isNaN(intake.getTime())) return null;
         const npoEnds = new Date(intake.getTime() + selected.hours * 60 * 60 * 1000);
         const elapsedMin = Math.floor((now - intake) / 60000);
-        const remainingMin = Math.floor((npoEnds - now) / 60000);
-        const cleared = remainingMin <= 0;
+        if (intake > now) return { future: true };
+        const remainingMin = Math.ceil((npoEnds - now) / 60000);
+        const cleared = now >= npoEnds;
         return { intake, npoEnds, elapsedMin, remainingMin, cleared };
     }, [lastIntake, selected, now]);
 
-    const fmtTime = (d) => d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+    const fmtTime = (d) => d ? d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '-';
     const fmtMin = (m) => {
         if (m === undefined || isNaN(m)) return '-';
         const abs = Math.abs(m);
@@ -69,16 +72,17 @@ const NPOGuidelineCard = () => {
             <div>
                 <label className="text-[10px] text-slate-500 uppercase font-bold mb-1 block">{t('Time of last intake', '最終摂取時刻')}</label>
                 <input
-                    type="datetime-local"
+                    type="datetime-local" step="1"
                     value={lastIntake}
-                    onChange={e => setLastIntake(e.target.value)}
+                    onChange={e => { setNow(new Date()); setLastIntake(e.target.value); }}
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-sm text-slate-800"
                 />
                 <button
                     onClick={() => {
                         const d = new Date();
+                        setNow(d);
                         const pad = n => String(n).padStart(2, '0');
-                        setLastIntake(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+                        setLastIntake(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
                     }}
                     className="text-[10px] text-emerald-600 hover:underline mt-1"
                 >
@@ -87,11 +91,12 @@ const NPOGuidelineCard = () => {
             </div>
 
             {/* Result panel */}
-            {computed && (
+            {computed?.future && <p role="alert">{t('Last intake cannot be in the future.', '最終摂取時刻が未来になっています。')}</p>}
+            {computed && !computed.future && (
                 <div className={`rounded-2xl p-4 border-2 ${computed.cleared ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'}`}>
                     <div className="flex items-center gap-2 mb-2">
                         {computed.cleared
-                            ? <><Check size={20} className="text-emerald-600" /><span className="font-bold text-emerald-800 text-lg">{t('NPO Cleared — OK to proceed', 'NPO クリア — 進行可能')}</span></>
+                            ? <><Check size={20} className="text-emerald-600" /><span className="font-bold text-emerald-800 text-lg">{t('Interval elapsed. Verify clinical eligibility.', '設定時間が経過しました。実施可否は別途判断してください。')}</span></>
                             : <><AlertTriangle size={20} className="text-rose-600" /><span className="font-bold text-rose-800 text-lg">{t('Still NPO — wait', 'まだ NPO — 残り')} {fmtMin(computed.remainingMin)}</span></>
                         }
                     </div>
@@ -101,7 +106,7 @@ const NPOGuidelineCard = () => {
                             <div className="font-mono">{fmtTime(computed.intake)}</div>
                         </div>
                         <div className="bg-white rounded-md p-2 border border-slate-200">
-                            <div className="text-[10px] uppercase text-slate-500 font-bold">{t('Cleared at', 'クリア時刻')}</div>
+                            <div className="text-[10px] uppercase text-slate-500 font-bold">{t('Interval ends', '設定時間の満了')}</div>
                             <div className="font-mono">{fmtTime(computed.npoEnds)}</div>
                         </div>
                         <div className="bg-white rounded-md p-2 border border-slate-200">

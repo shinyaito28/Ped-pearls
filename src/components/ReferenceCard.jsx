@@ -17,9 +17,13 @@ const externalRefs = [
     { name: 'ASA Standards & Practice Parameters',  url: 'https://www.asahq.org/standards-and-guidelines' }
 ];
 
-const ReferenceCard = () => {
+const ReferenceCard = ({ target } = {}) => {
     const { t } = useLanguage();
     const [active, setActive] = useState('npo');
+
+    React.useEffect(() => {
+        if (target) setActive(target.section === 'preop' ? 'preop' : target.section === 'reference' ? 'ieppx' : 'npo');
+    }, [target]);
 
     const sections = [
         { id: 'npo',     label: 'NPO',                              icon: Clock },

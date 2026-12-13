@@ -15,20 +15,31 @@ Source-of-truth: Nationwide Children's Hospital *Pediatric Anesthesia Pearls* 20
 - **Sedation tab** — All routes (IV, IM, oral, rectal, intranasal) for ketamine / midazolam / dex / etc., plus the Ketazolam PO mix calculator.
 - **Regional tab** — Caudal/spinal/penile/extremity volumes, epidural test dose & infusion rates, max LA doses for lido / bupi / ropi / **chloroprocaine**, block adjuncts.
 - **Physio tab** — Hyperkalemia / hypoglycemia / acidosis correction calculators, vital sign limits by age.
-- **Drugs tab** — 125+ drug entries with **age-rule badges** (NEONATE / CAUTION / NOT FOR THIS AGE / ADULT-FIXED) and an **Infusion Calculator** with 31 standard concentration presets.
-- **Workflow tab** — NPO calculator (incl. ASA 2023 1-hr clear liquids), Pre-op assessment (ASA-PS / POVOC / Cormack-Lehane) with handoff summary copy, IE Prophylaxis, Standard Cart contents, external resources.
+- **Drugs tab** — 169 drug entries with **age-rule badges** (NEONATE / CAUTION / NOT FOR THIS AGE / ADULT-FIXED) and an **Infusion Calculator** with 30 standard concentration presets.
+- **Workflow tab** — NPO interval tracker, Pre-op assessment (ASA-PS / POVOC / Cormack-Lehane) with handoff summary copy, IE Prophylaxis, Standard Cart contents, external resources.
 
 Global search: **Cmd/Ctrl + K** — fuzzy search across drugs, sedation routes, and sections.
 Theme: Auto / Light / Dark, optimised for low-light OR reading. iOS status bar follows the chosen theme.
 
 ---
 
+## Working with v0.6.0
+
+**Liver** opens the NCH index call checklist. Use OR prep, Drugs & labs and Intra-op. Checks follow the current case. The liver guide uses the May 4, 2021 NCH document with separately marked teaching-slide examples. Confirm current institutional instructions and product availability. No weight-tier orders are generated. The two source files are kept outside the application.
+
+**Crisis** filters the same seven emergency groups. Search for ROTEM to open the bilingual trace lesson. The cardiac calculator and its original Japanese teaching panel remain in Cardiac.
+
+This local build awaits clinical review. Verify all calculations independently. The initial patient is an example with an estimated weight. Use **Profiles → New case** before entering a new case. Enter the maternal weight separately in the emergency cesarean card.
+
+Saved profiles remain in this browser until individually deleted. Older profiles require weight re-entry. Edited Hb values, OR entries and checklists are kept together in the current tab. Confirm resumption on reload or start a new case to clear them. Older local logs are excluded and can be deleted explicitly under Profiles. Do not enter patient identifiers. Browser storage is unsuitable for permanent records.
+
 ## Local development
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 34 unit tests via vitest
+npm run lint
+npm test
 npm run test:watch
 npm run build
 npm run preview

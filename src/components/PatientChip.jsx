@@ -9,7 +9,7 @@ import { formatPatientSummaryNumber } from '../utils/patientSummary';
 //
 // Right-side cog opens a small popover for the auto-collapse preference.
 const PatientChip = ({ onExpand, pref, setPref }) => {
-    const { age, ageUnit, gender, weight, height, isPreemie } = usePatient();
+    const { age, ageUnit, gender, weight, height, isPreemie, isManualWeight } = usePatient();
     const { t } = useLanguage();
     const [showSettings, setShowSettings] = useState(false);
     const settingsRef = useRef(null);
@@ -41,7 +41,7 @@ const PatientChip = ({ onExpand, pref, setPref }) => {
     const ageLabel = `${formatPatientSummaryNumber(age)}${ageUnitShort}`;
     const weightLabel = formatPatientSummaryNumber(weight), heightLabel = formatPatientSummaryNumber(height);
     const full = v => v == null || String(v).trim() === '' ? '—' : String(v);
-    const label = `${t('Expand patient inputs', '患者入力欄を展開')}: ${full(age)}${ageUnitShort}, ${full(weight)} kg, ${full(height)} cm, ${gender === 'female' ? t('female', '女') : t('male', '男')}${isPreemie ? t(', premature', '、早産児') : ''}`;
+    const label = `${t('Expand patient inputs', '患者入力欄を展開')}: ${full(age)}${ageUnitShort}, ${full(weight)} kg${isManualWeight === false ? t(" estimated", " 推定") : ""}, ${full(height)} cm, ${gender === 'female' ? t('female', '女') : t('male', '男')}${isPreemie ? t(', premature', '、早産児') : ''}`;
     const approximate = [ageLabel, weightLabel, heightLabel].some(v => v.includes('≈'));
     const sexGlyph = gender === 'female' ? '♀' : '♂';
     const sexAccent = gender === 'female' ? 'text-rose-500' : 'text-sky-500';
@@ -60,7 +60,7 @@ const PatientChip = ({ onExpand, pref, setPref }) => {
                     <span className="font-bold text-fg">{ageLabel}</span>
                     <span className={`hidden min-[360px]:inline font-bold ${sexAccent}`}>{sexGlyph}</span>
                     <span className="text-fg-muted">·</span>
-                    <span className="font-bold text-fg">{weightLabel}<span className="font-normal text-[10px] text-fg-muted"> kg</span></span>
+                    <span className="font-bold text-fg">{isManualWeight === false && <span className="text-amber-700 dark:text-amber-300">{t("Est. ", "推定 ")}</span>}{weightLabel}<span className="font-normal text-[10px] text-fg-muted"> kg</span></span>
                     <span className="text-fg-muted">·</span>
                     <span className="font-bold text-fg">{heightLabel}<span className="font-normal text-[10px] text-fg-muted"> cm</span></span>
                     {isPreemie && (

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { holdCeftriaxone } from '../utils/eligibility';
 import { ShieldCheck, Heart, AlertTriangle } from 'lucide-react';
 import {
     ieHighRiskConditions, ieHighRiskConditionsJa,
@@ -31,7 +32,14 @@ const calc = (w, doseStr, maxStr, capLabel) => {
 };
 
 const IEProphylaxisCard = () => {
-    const { weight, isNeonate } = usePatient();
+    const { weight, ageDays, isPreemie, gender } = usePatient();
+    const patientKey = JSON.stringify([weight, ageDays, isPreemie, gender]);
+    return <DentalRegimens key={patientKey} weight={weight} ageDays={ageDays} isPreemie={isPreemie} />;
+};
+
+const DentalRegimens = ({ weight, ageDays, isPreemie }) => {
+    const [allergy, setAllergy] = useState('');
+    const hold = holdCeftriaxone(ageDays, isPreemie);
     const { lang, t } = useLanguage();
     const w = parseFloat(weight) || 0;
 
@@ -46,15 +54,15 @@ const IEProphylaxisCard = () => {
                 <ShieldCheck size={28} />
                 <div className="flex-1">
                     <h2 className="text-xl font-black">{t('Infective Endocarditis Prophylaxis', '感染性心内膜炎予防')}</h2>
-                    <p className="text-sky-100 text-xs">{t('AHA 2007 — give 30-60 min before procedure', 'AHA 2007 — 手技 30-60 分前に投与')}</p>
+                    <p className="text-sky-100 text-xs">{t('AHA 2026 · Selected dental regimens · 30–60 min before procedure', 'AHA 2026・歯科処置の予防例・処置30〜60分前')}</p>
                 </div>
             </div>
 
-            {isNeonate && (
-                <div className="bg-amber-50 border border-amber-300 p-3 rounded text-amber-900 text-xs flex items-start gap-2">
-                    <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
-                    <span>{t('Patient is a neonate.', '患者は新生児です。')} <b>{t('Ceftriaxone is contraindicated under 30 days of age.', 'Ceftriaxone は生後 30 日未満では禁忌。')}</b></span>
-                </div>
+            <a className="block text-sm text-teal-700 underline" href="https://www.heart.org/-/media/files/health-topics/infective%20endocarditis/infective-endocarditis-wallet-card.pdf" target="_blank" rel="noreferrer">{t('AHA dental prophylaxis reference', 'AHA 歯科処置の予防投与資料')}</a>
+            {hold && (
+                <p className="bg-amber-50 text-amber-900 p-3 rounded-lg text-sm">
+                    <AlertTriangle className="inline" size={16} /> {t('Ceftriaxone calculation withheld for unknown age, age ≤30 days or prematurity. Review PMA, bilirubin and IV calcium.', '年齢不明、日齢30以下、早産児ではセフトリアキソン計算を保留。修正在胎週数、ビリルビン、静注カルシウムを確認してください。')}
+                </p>
             )}
 
             {/* High-risk conditions */}
@@ -78,10 +86,20 @@ const IEProphylaxisCard = () => {
                 </div>
             </div>
 
+            <label className="block text-sm font-semibold">
+                {t('Penicillin / ampicillin reaction history', 'ペニシリン・アンピシリンのアレルギー歴')}
+                <select className="block w-full bg-surface text-fg border rounded-lg p-2" value={allergy} onChange={e => setAllergy(e.target.value)}>
+                    <option value="">{t('Confirm history before calculating', '計算前に既往歴を確認')}</option>
+                    <option value="none">{t('No allergy', 'アレルギーなし')}</option>
+                    <option value="other">{t('Other allergy, cephalosporin eligibility verified', 'その他のアレルギー・セフェム系の使用可否を確認済み（使用可）')}</option>
+                    <option value="severe">{t('Anaphylaxis, angioedema or urticaria', 'アナフィラキシー・血管浮腫・蕁麻疹')}</option>
+                </select>
+            </label>
+            {allergy === 'severe' && <p role="alert">{t('Avoid cephalosporins. Consult the full guideline.', 'セフェム系は使用せず、指針の全文を確認してください。')}</p>}
             {/* Regimens */}
             <div className="space-y-3">
                 {ieRegimens.map((r, i) => (
-                    <div key={i} className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+                    <div key={i} className="bg-white border border-slate-200 rounded-lg overflow-x-auto shadow-sm">
                         <div className="bg-sky-50 px-3 py-2 border-b border-sky-100">
                             <h4 className="font-bold text-sky-800">{lang === 'ja' && r.scenarioJa ? r.scenarioJa : r.scenario}</h4>
                         </div>
@@ -100,7 +118,11 @@ const IEProphylaxisCard = () => {
                                         <td className="py-1.5 pl-3 font-bold text-slate-800">{row.drug}</td>
                                         <td className="py-1.5 text-slate-600">{row.dose}</td>
                                         <td className="py-1.5 text-slate-500 text-xs">{row.max}</td>
-                                        <td className="py-1.5 pr-3 text-right font-bold text-sky-700">{calc(w, row.dose, row.max, capLabel)}</td>
+                                        <td className="py-1.5 pr-3 text-right font-bold text-sky-700">{Number.isFinite(ageDays) && ageDays >= 0 && Number.isFinite(w) && w > 0 && allergy &&
+                                            (r.penicillinAllergy ? allergy !== 'none' : allergy === 'none') &&
+                                            !(allergy === 'severe' && row.cephalosporin) &&
+                                            !(row.drug === 'Ceftriaxone' && hold)
+                                            ? calc(w, row.dose, row.max, capLabel) : '—'}</td>
                                     </tr>
                                 ))}
                             </tbody>

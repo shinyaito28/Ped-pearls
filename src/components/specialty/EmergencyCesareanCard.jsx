@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Baby } from 'lucide-react';
-import { usePatient } from '../../context/PatientContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { FlowchartShell, Section, Bullets, RequireWeight } from './FlowchartShell';
+import { FlowchartShell, Section, Bullets } from './FlowchartShell';
 import {
     preprocedure, preprocedureJa,
     roomSetup, roomSetupJa,
@@ -16,10 +15,11 @@ import {
 } from '../../data/specialty/flowcharts/emergency_cesarean';
 
 const EmergencyCesareanCard = ({ entry }) => {
-    const { weight } = usePatient();
+    const [maternalKg, setMaternalKg] = useState('');
+    const weight = Number(maternalKg);
     const { lang, t } = useLanguage();
     const [stability, setStability] = useState('standard'); // 'standard' | 'unstable'
-    const rsi = useMemo(() => rsiDoses(weight), [weight]);
+    const rsi = useMemo(() => Number.isFinite(weight) && weight > 0 ? rsiDoses(weight) : null, [weight]);
 
     const dosesToShow = rsi ? (stability === 'standard' ? rsi.standard : rsi.unstable) : null;
     const pre = lang === 'ja' ? preprocedureJa : preprocedure;
@@ -68,7 +68,14 @@ const EmergencyCesareanCard = ({ entry }) => {
             </div>
 
             <Section title={t('RSI induction doses (mother)', 'RSI 導入量(母体)')} emphasis={stability === 'unstable' ? 'critical' : 'warn'}>
-                <RequireWeight weight={weight}>
+                <label className="block mb-2 font-semibold">
+                    {t('Maternal weight (kg)', '母体体重（kg）')}
+                    <input type="number" min="0" step="any" inputMode="decimal" value={maternalKg}
+                        onChange={e => setMaternalKg(e.target.value)}
+                        className="mt-1 p-2 w-full rounded-lg bg-surface text-fg border border-line" />
+                </label>
+                <p className="mb-2 text-xs">{t('Enter maternal weight separately. The child’s weight in the header is not used.', '母体の体重を個別に入力してください。上部の小児体重は使用しません。')}</p>
+                {dosesToShow && <p className="font-bold">{t('Mother', '母体')} · {weight} kg</p>}
                     {dosesToShow && (
                         <div className="bg-surface rounded p-2 border border-current/20 divide-y divide-line">
                             {dosesToShow.map(d => (
@@ -82,7 +89,7 @@ const EmergencyCesareanCard = ({ entry }) => {
                             ))}
                         </div>
                     )}
-                </RequireWeight>
+
             </Section>
 
             <Section title={t('Intra-op flow', '術中フロー')} emphasis="plain">

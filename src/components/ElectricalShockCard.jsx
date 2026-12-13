@@ -1,48 +1,32 @@
 import React from 'react';
-import { Zap } from 'lucide-react';
 import { electricalShockProtocols } from '../data/electrical_shock';
+import { calculationWeight } from '../utils/eligibility';
 import { usePatient } from '../context/PatientContext';
 import { useLanguage } from '../context/LanguageContext';
-import { fmt } from '../utils/calc';
 
-const ElectricalShockCard = () => {
-    const { weight } = usePatient();
-    const { lang, t } = useLanguage();
-    const w = parseFloat(weight) || 0;
-
-    return (
-        <div className="bg-white border border-yellow-200 rounded-lg shadow-sm p-4">
-            <h3 className="font-bold text-yellow-700 flex items-center gap-2 border-b border-yellow-100 pb-2 mb-3">
-                <Zap size={18} fill="currentColor" /> {t('Electrical Counter-Shock (Pediatric)', '電気的カウンターショック(小児)')}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {electricalShockProtocols.map(p => {
-                    const first = w * p.first;
-                    const next = w * p.next;
-                    return (
-                        <div key={p.id} className="bg-yellow-50 border border-yellow-200 rounded p-3">
-                            <div className="font-bold text-yellow-800">{lang === 'ja' && p.titleJa ? p.titleJa : p.title}</div>
-                            <div className="text-xs text-yellow-700 mb-2">{lang === 'ja' && p.descriptionJa ? p.descriptionJa : p.description}</div>
-                            <div className="flex justify-between items-baseline">
-                                <div>
-                                    <div className="text-[10px] uppercase text-slate-500 font-bold">{t('First shock', '初回ショック')}</div>
-                                    <div className="text-2xl font-black text-yellow-800">{fmt(first)} J</div>
-                                    <div className="text-[10px] text-slate-500 font-mono">{p.first} J/kg</div>
-                                </div>
-                                <span className="text-yellow-500 font-bold">→</span>
-                                <div className="text-right">
-                                    <div className="text-[10px] uppercase text-slate-500 font-bold">{t('Next shock', '次回ショック')}</div>
-                                    <div className="text-2xl font-black text-yellow-800">{fmt(next)} J</div>
-                                    <div className="text-[10px] text-slate-500 font-mono">{p.next} J/kg</div>
-                                </div>
-                            </div>
-                            <div className="text-[10px] text-slate-500 mt-2 italic">{lang === 'ja' && p.formulaTextJa ? p.formulaTextJa : p.formulaText}</div>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
-export default ElectricalShockCard;
+export default function ElectricalShockCard() {
+    const w = calculationWeight(usePatient());
+    const { t } = useLanguage();
+    const valid = Number.isFinite(w) && w > 0;
+    return <section className="p-4 bg-surface border border-line rounded-xl space-y-3">
+        <h3 className="font-bold">{t('Electrical Counter-Shock (Pediatric)', '電気的カウンターショック（小児）')}</h3>
+        <p className="text-xs">{t('Check device settings and local adult energy limits. Results above the reference threshold are withheld.', '使用機器の設定と施設の成人上限を確認してください。参考値を超える場合は計算結果を保留します。')}</p>
+        {!valid && <p role="alert">{t('Enter a positive weight.', '体重を入力してください。')}</p>}
+        {electricalShockProtocols.map(p => <div key={p.id} className="p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg">
+            <h4 className="font-bold">{t(p.title, p.titleJa)}</h4>
+            <p className="text-xs">{t(p.description, p.descriptionJa)}</p>
+            {[p.first, p.next].map((factors, i) => {
+                const values = factors.map(f => w * f);
+                const review = values.some(v => v > p.reviewAbove);
+                return <div className="py-2 flex justify-between items-center gap-2" key={i}>
+                    <span className="text-sm">{i === 0 ? t('First shock', '初回') : t('Second if needed', '必要時の2回目')}
+                        <small className="block">{factors.join('–')} J/kg</small></span>
+                    {valid && <strong className="text-right">{review
+                        ? t('Verify device limit', '機器の上限を確認')
+                        : values.map(n => String(Number(n.toPrecision(10)))).join('–') + ' J'}</strong>}
+                </div>;
+            })}
+            <a href={p.url} target="_blank" rel="noreferrer" className="text-xs underline">AHA/AAP 2025 · {t('Full algorithm', '手順の全文')}</a>
+        </div>)}
+    </section>;
+}
