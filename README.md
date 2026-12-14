@@ -23,9 +23,11 @@ Theme: Auto / Light / Dark, optimised for low-light OR reading. iOS status bar f
 
 ---
 
-## Working with v0.6.0
+## Working with v0.6.3
 
-**Liver** opens the NCH index call checklist. Use OR prep, Drugs & labs and Intra-op. Checks follow the current case. The liver guide uses the May 4, 2021 NCH document with separately marked teaching-slide examples. Confirm current institutional instructions and product availability. No weight-tier orders are generated. The two source files are kept outside the application.
+**Liver** opens an index call reference with the Blood Bank and STAT lab extensions first. OR prep, Drugs & labs and Intra-op are read-only guides. Earlier preparation marks remain available as history if an old case is resumed. The guide uses the May 4, 2021 NCH document with separately marked teaching-slide examples. Confirm current institutional instructions and product availability. No weight-tier orders are generated. The two source files are kept outside the application.
+
+**Liver → Doses** uses the weight in the patient bar, including an estimate. Estimated values are marked beside the ranges and single-dose results. The transplant protocol takes precedence for the same indication. Where it gives no induction dose, the calculator names the matching IV entry from Drugs. For newborns and premature infants, these are general weight conversions without gestational adjustment. Verify maturity, age, weight, indication, orders, final concentration and device graduations independently. Entered doses and concentrations clear when patient details change or you leave Liver.
 
 **Crisis** filters the same seven emergency groups. Search for ROTEM to open the bilingual trace lesson. The cardiac calculator and its original Japanese teaching panel remain in Cardiac.
 

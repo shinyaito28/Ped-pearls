@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronRight, ListChecks, RotateCcw, Activity, BookOpen } from 'lucide-react';
+import { ChevronRight, Phone, Syringe, Activity, BookOpen } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useCaseField } from '../context/CaseContext';
 import { usePatient } from '../context/PatientContext';
 import { liverGroups, liverPhases } from '../data/liver';
 import { entries } from '../data/specialty/transplant';
 import { renderBody } from './specialty/ManualCard';
+import LiverBolus from './LiverBolus';
 
 const [setup, drugs, flow] = ['setup', 'intraop', 'phases'].map(s =>
     entries.find(e => e.id === 'transplant_liver_' + s).sections);
@@ -40,7 +40,7 @@ function RoomMap() {
     </figure>;
 }
 
-function Phase({ index, go }) {
+function Phase({ index, go, calculator }) {
     const { t } = useLanguage();
     const [id,,, cue, cueJa] = liverPhases[index];
     const next = liverPhases[index+1];
@@ -65,23 +65,78 @@ function Phase({ index, go }) {
         {next && <button className="w-full bg-surface-2 text-left p-3 flex items-center justify-between rounded-xl" onClick={() => go(next[0])}>
             <span><b>{t('Next','次')} · {t(next[1],next[2])}</b><span className="block text-sm text-fg-soft">{t(next[3],next[4])}</span></span><ChevronRight className="shrink-0"/>
         </button>}
+        {id === 'induce' && calculator}
     </div>;
 }
 
-export default function LiverCard({ page, go, onLearn }) {
-    const { t, toggleLang } = useLanguage();
-    const { session, isManualWeight } = usePatient();
-    const [done, setDone] = useCaseField('liverPrep', {});
-    const [pendingOnly, setPendingOnly] = useState(false);
+export default function LiverCard(props) {
+    const { age, ageUnit, weight, isManualWeight, isPreemie, gender, height, session } = usePatient();
+    const identity = JSON.stringify([session.revision, age, ageUnit, weight, isManualWeight, isPreemie, gender, height]);
+    return <LiverWorkspace key={identity} {...props}/>;
+}
+
+function LiverWorkspace(props) {
+    // Never store orders or concentrations in profiles, the case snapshot or the checklist.
+    const [values, setValues] = useState({});
+    return <LiverView key={props.visit} {...props} calculator={<LiverBolus values={values} setValues={setValues}/>}/>;
+}
+
+const labColors = { purple:'bg-violet-500', blue:'bg-sky-500', green:'bg-emerald-500', syringe:'bg-slate-400' };
+
+function Preparation({ group }) {
+    const { t } = useLanguage();
+    const call = group.id === 'call';
+    const labs = group.id === 'samples';
+    const rows = call ? group.items.slice(2) : group.items;
+    return <section aria-label={t(...group.title)} className="space-y-3">
+        {call && <div className="grid grid-cols-2 gap-2">
+            {group.items.slice(0,2).map(([id,en,ja,sub,subJa]) => {
+                const [name,extension] = t(en,ja).split(' · ');
+                return <div key={id} className="rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-950 dark:text-teal-50 p-3">
+                    <h3 className="flex gap-1.5 items-center font-bold text-sm"><Phone size={15}/>{name}</h3>
+                    <p className="text-2xl font-black tracking-wide tabular-nums mb-1">{extension}</p>
+                    <p className="text-sm leading-snug">{t(sub,subJa)}</p>
+                </div>;
+            })}
+        </div>}
+        {group.id === 'room' && <RoomMap/>}
+        <dl className={labs ? 'grid grid-cols-2 gap-2' : panel+' divide-y divide-line'}>
+            {rows.map(([id,en,ja,sub,subJa]) =>
+                <div key={id} className={labs ? panel+' p-3' : 'grid sm:grid-cols-[13rem_1fr] gap-1 sm:gap-4 px-4 py-3'}>
+                    <dt className="font-bold text-teal-800 dark:text-teal-200 flex gap-2 items-baseline">
+                        {labs && <span aria-hidden="true" className={'h-3 w-3 rounded-full shrink-0 '+labColors[id]}/>}
+                        {t(en,ja)}
+                    </dt>
+                    <dd className="text-sm leading-relaxed text-fg">{t(sub,subJa)}</dd>
+                </div>
+            )}
+        </dl>
+    </section>;
+}
+
+// Existing v0.6.0 sessions can still review earlier marks without treating them
+// as current readiness. Reading the guide creates no new patient records.
+function PreviousPrep() {
+    const { t } = useLanguage();
+    const { session } = usePatient();
+    const old = session.records.liverPrep;
+    if (!old) return null;
+    const rows = liverGroups.flatMap(group => group.items).filter(([id]) => old[id] === true);
+    if (!rows.length) return null;
+    return <details className={panel}>
+        <summary className="p-3 cursor-pointer text-sm">{t('Previous version · saved preparation history','旧版の準備記録を見る')}</summary>
+        <ul className="px-4 pb-3 text-sm">{rows.map(([id,en,ja]) => <li key={id}>{t(en,ja)}</li>)}</ul>
+    </details>;
+}
+
+function LiverView({ page, go, onLearn, calculator }) {
+    const { t } = useLanguage();
     const phase = liverPhases.findIndex(([key]) => key === page);
     const groupIndex = Math.max(0,liverGroups.findIndex(g => g.id === page));
     const group = liverGroups[groupIndex];
     const mode = phase >= 0 ? 2 : groupIndex >= 3 ? 1 : 0;
     const groups = liverGroups.slice(mode * 3, mode * 3 + 3);
-    const checked = g => g.items.filter(([id]) => done[id] === true).length;
-    const completed = liverGroups.reduce((n,g) => n + checked(g),0);
-    const total = liverGroups.reduce((n,g) => n + g.items.length,0);
-    const change = id => { setPendingOnly(false); go(id); };
+    const next = liverGroups[groupIndex+1];
     const details = [manual[group.section[0]][group.section[1]]];
     if (group.id === 'call') details.unshift(setup[1]);
     if (group.id === 'lines') details.push(setup[4]);
@@ -92,53 +147,30 @@ export default function LiverCard({ page, go, onLearn }) {
             <div><h2 className="text-xl font-black">{t('Liver transplant','肝移植')}</h2>
                 <p className="text-xs text-fg-soft">NCH · 2021-05-04 · {t('Verify current orders', '現行指示を優先')}</p>
             </div>
-            <button className={button(false)} onClick={toggleLang}>{t('日本語','English')}</button>
+            {page !== 'syringes' && <button className="shrink-0 flex items-center gap-1 text-xs font-bold min-h-11 px-2 rounded-xl bg-teal-50 text-teal-900 dark:bg-teal-950 dark:text-teal-100 border border-line" onClick={() => go('syringes')}>
+                <Syringe size={16}/>{t('Doses','薬量計算')}
+            </button>}
         </div>
-        <div className="grid grid-cols-3 gap-1">
+        <nav className="grid grid-cols-3 gap-1" aria-label={t('Transplant guide','肝移植ガイド')}>
             {[['call','OR prep','入室前'],['infusions','Drugs & labs','薬剤・採血'],['induce','Intra-op','術中の流れ']].map(([key,en,ja],i) =>
-                <button key={key} aria-pressed={mode===i} className={button(mode===i)} onClick={() => change(key)}>{t(en,ja)}</button>)}
-        </div>
-        {mode === 2 ? <Phase index={phase} go={change}/> : <>
-            <nav className="grid grid-cols-3 gap-1">
-                {groups.map(g => <button key={g.id} aria-pressed={!pendingOnly && g===group} className={'rounded-lg px-1 py-2 text-xs font-bold border-b-2 ' + (!pendingOnly && g===group ? 'border-teal-500 text-teal-700 dark:text-teal-300' : 'border-line text-fg-soft')} onClick={() => change(g.id)}>
-                    {t(...g.title)}<span className="block tabular-nums">{checked(g)} / {g.items.length}</span>
-                </button>)}
+                <button key={key} aria-current={mode===i ? 'page' : undefined} className={button(mode===i)} onClick={() => go(key)}>{t(en,ja)}</button>)}
+        </nav>
+        {mode === 2 ? <Phase index={phase} go={go} calculator={calculator}/> : <>
+            <nav className="grid grid-cols-3 gap-1" aria-label={t('Preparation topics','準備項目')}>
+                {groups.map(g => <button key={g.id} aria-current={g===group ? 'page' : undefined}
+                    className={'min-h-11 px-1 text-sm font-bold border-b-2 ' + (g===group ? 'border-teal-500 text-teal-700 dark:text-teal-300' : 'border-line text-fg-soft')}
+                    onClick={() => go(g.id)}>{t(...g.title)}</button>)}
             </nav>
-            <div className="flex justify-between items-center gap-2">
-                <button className="flex items-center gap-2 text-sm font-bold min-h-11" aria-pressed={pendingOnly} onClick={() => setPendingOnly(v => !v)}>
-                    <ListChecks size={18}/>{pendingOnly ? t('Back to list','一覧に戻る') : t('All pending','未確認をまとめて表示')} · {total - completed}
-                </button>
-                <button disabled={!completed} className="min-h-11 text-xs disabled:opacity-40 flex items-center gap-1" onClick={() => {
-                    if (confirm(t('Clear liver preparation checks only?', '肝移植の準備チェックだけを消去しますか？'))) { setDone({}); setPendingOnly(false); }
-                }}><RotateCcw size={14}/>{t('Reset prep','準備をリセット')}</button>
-            </div>
-            {(!session.valid || !isManualWeight) && <p className={note}>{!session.valid
-                ? t('Reference available. Until age and weight are entered, checks are temporary and lost on reload.', '資料は参照できます。年齢・体重の入力前は再読み込みでチェックが消えます。')
-                : t('Estimated weight. Confirm measured weight before using weight bands.', '推定体重です。体重別の表は実測値を確認してから参照してください。')}</p>}
-            {!pendingOnly && group.id === 'room' && <RoomMap/>}
-            {(pendingOnly ? liverGroups : [group]).map(g => {
-                const rows = g.items.filter(([id]) => !pendingOnly || !done[id]);
-                if (!rows.length) return null;
-                return <div className={panel} key={g.id}>
-                    <h3 className="bg-surface-2 px-3 py-2 font-bold text-sm">{t(...g.title)}</h3>
-                    <div className="divide-y divide-line">{rows.map(([id,en,ja,sub,subJa]) =>
-                        <label key={id} className="flex gap-3 p-3 cursor-pointer items-start">
-                            <input type="checkbox" className="mt-1 w-5 h-5 shrink-0 accent-teal-700" checked={done[id] === true}
-                                onChange={() => setDone(prev => ({...prev, [id]: !prev[id]}))}/>
-                            <span><b className="text-sm">{t(en,ja)}</b><span className="block text-sm text-fg-soft">{t(sub,subJa)}</span></span>
-                        </label>)}</div>
-                </div>;
-            })}
-            {pendingOnly && completed === total && <p role="status">{t('No unchecked preparation items.', '未確認の準備項目はありません。')}</p>}
-            {!pendingOnly && <>
-                <h3 className="text-sm font-bold flex items-center gap-2"><BookOpen size={16}/>{t('NCH reference · verify current protocol','NCH手順書抜粋・現行版と照合')}</h3>
-                {details.map(section => <Reference key={section.heading} section={section}/>)}
-                {group.id === 'call' && <details className={panel}><summary className="cursor-pointer p-3 text-sm font-bold">{t('Pre-op review · slides 4–6','術前評価・講義4〜6')}</summary><p className="px-3 pb-3 text-sm">{t('Acute or chronic disease, pulmonary hypertension, hepatopulmonary syndrome, ventricular function, volume, prior transfusions and antibodies, coagulation, renal function, electrolytes and glucose. For metabolic disease check the patient-specific genetics plan.', '急性か慢性か、肺高血圧、肝肺症候群、心機能、容量、輸血歴・抗体、凝固、腎機能、電解質と血糖。代謝疾患では遺伝科の個別指示を確認。')}</p></details>}
-                <button className="flex items-center justify-between w-full rounded-xl bg-teal-700 text-white p-3 text-sm font-bold" onClick={() => change(liverGroups[groupIndex+1]?.id || 'induce')}>
-                    {t('Next','次')} · {groupIndex === 5 ? t('Induction','導入') : t(...liverGroups[groupIndex+1].title)}<ChevronRight size={16}/>
-                </button>
-            </>}
+            {group.id === 'syringes' && calculator}
+            <Preparation group={group}/>
+            <h3 className="text-sm font-bold flex items-center gap-2"><BookOpen size={16}/>{t('NCH reference · verify current protocol','NCH手順書抜粋・現行版と照合')}</h3>
+            {details.map(section => <Reference key={section.heading} section={section}/>)}
+            {group.id === 'call' && <details className={panel}><summary className="cursor-pointer p-3 text-sm font-bold">{t('Pre-op review · slides 4–6','術前評価・講義4〜6')}</summary><p className="px-3 pb-3 text-sm">{t('Acute or chronic disease, pulmonary hypertension, hepatopulmonary syndrome, ventricular function, volume, prior transfusions and antibodies, coagulation, renal function, electrolytes and glucose. For metabolic disease check the patient-specific genetics plan.', '急性か慢性か、肺高血圧、肝肺症候群、心機能、容量、輸血歴・抗体、凝固、腎機能、電解質と血糖。代謝疾患では遺伝科の個別指示を確認。')}</p></details>}
+            <button className="flex items-center justify-between w-full rounded-xl bg-teal-700 text-white p-3 text-sm font-bold" onClick={() => go(next?.id || 'induce')}>
+                {t('Next','次')} · {next ? t(...next.title) : t('Induction','導入')}<ChevronRight size={16}/>
+            </button>
         </>}
+        <PreviousPrep/>
         <button className="w-full flex items-center gap-2 border border-line rounded-xl p-3 text-sm font-bold" onClick={onLearn}><Activity size={16}/> {t('ROTEM · learn the traces','ROTEM・波形の読み方')}<ChevronRight size={16} className="ml-auto"/></button>
         <p className="text-xs leading-relaxed text-fg-soft">{t('NCH Pediatric Liver Transplant Protocol (May 4, 2021). Room layout and marked notes from Liver Transplant Basics. Check current institutional guidance. For a different patient use Profiles → New case.', 'NCH小児肝移植手順書（2021年5月4日）。配置例と講義番号のある箇所は Liver Transplant Basics による補足です。現行の院内手順を確認し、患者変更時はプロフィールから新規症例を開始してください。')}</p>
     </section>;

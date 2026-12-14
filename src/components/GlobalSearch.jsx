@@ -11,6 +11,7 @@ import { useLanguage } from '../context/LanguageContext';
 const SECTIONS = [
     { id: 'call', tab:'liver', icon:Library, label:'Liver transplant · Index call', labelJa:'肝移植・呼び出し直後', keywords:['liver transplant','肝移植','index call','olt','lt','輸血部'] },
     { id: 'room', tab:'liver', icon:Library, label:'Liver transplant · OR setup', labelJa:'肝移植・部屋準備', keywords:['belmont','alaris','肝移植準備','部屋準備','or setup'] },
+    { id: 'syringes', tab:'liver', icon:Library, label:'Liver transplant · Induction doses', labelJa:'肝移植・導入薬の1回量', keywords:['induction doses','syringes','肝移植','導入薬','シリンジ'] },
     { id: 'samples', tab:'liver', icon:Beaker, label:'Liver transplant · Lab tubes', labelJa:'肝移植・採血管', keywords:['採血管','採血','lab tubes'] },
     { id: 'anhepatic', tab:'liver', icon:Library, label:'Liver transplant · Anhepatic', labelJa:'肝移植・無肝期', keywords:['無肝期','anhepatic'] },
     { id: 'reperfusion', tab:'liver', icon:Library, label:'Liver transplant · Reperfusion', labelJa:'肝移植・再灌流', keywords:['再灌流','reperfusion'] },

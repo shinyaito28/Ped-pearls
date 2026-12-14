@@ -1,4 +1,4 @@
-// Checklist of preparation tasks, never a dosing or blood-order algorithm.
+// Preparation reference. Keep IDs stable to read older case snapshots.
 // NCH Pediatric Liver Transplant Protocol, updated 2021-05-04.
 // Room layout and phase illustrations are identified separately on screen.
 export const liverGroups = [

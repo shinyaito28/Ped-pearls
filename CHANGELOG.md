@@ -100,7 +100,23 @@ Following Phase 0 + 1 (infrastructure + 8 flowchart cards), Phases 2-4 fill all 
 
 ---
 
-## [0.6.0] - 2026-12-13 (local candidate)
+## [0.6.3] - 2026-12-13 (local candidate)
+
+- Liver induction references follow the NCH transplant protocol first. Where it specifies no bolus, the four matching general IV entries show the exact Drugs entry name in the calculator. The propofol and fentanyl reference ranges are visible in younger ages, including preterm cases. No gestational adjustment or automatic single dose is provided.
+- Removed DailyMed links from the liver induction rows. NCH rescue preparation, infusions, other stages and Drugs data are unchanged.
+
+## [0.6.2] - 2026-12-13 (local candidate)
+
+- Liver opens with contacts and a preparation reference. Browse room layout, lines, drug preparation, lab supplies and phases without creating checklist records. Older saved marks remain readable as history.
+- Removed the visible language controls from the guide. Added a direct Doses shortcut and search entry.
+- The liver calculator accepts current estimated weights and marks them on ranges and results. Patient changes clear transient orders. Age restrictions and dose limits still apply.
+
+## [0.6.1] - 2026-12-13 (local candidate)
+
+- Liver → Syringes and Induction now show measured-weight reference ranges, order entry and final concentration in separate units. The induction list comes from the 2021 transplant protocol. General IV ranges come from Pediatric Anesthesia Pearls. There is no default bolus or concentration. Confirm the current order and indication locally.
+- The calculator compares unrounded volumes to 1, 3, 5, 10 and 20 mL capacities. The [20% capacity screen](https://pubmed.ncbi.nlm.nih.gov/34024924/) cannot verify graduation alignment. Check the actual device. Orders stay in memory only while navigating Liver for this patient.
+
+## [0.6.0] - 2026-12-13
 
 - Added the NCH pediatric liver transplant checklist and phase reference in English and Japanese. The May 4, 2021 manual takes precedence over the teaching deck. Both estimates are shown where pump counts and anhepatic duration differ.
 - Flagged ambiguous weight bands and dosing units. Liver checklists reset with the patient. Opening a different phase does not mark a task complete.

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import {
     Baby, Save, Droplet, Stethoscope, Brain, Anchor, Calculator, Syringe,
-    ClipboardList, AlertTriangle, Search, HeartPulse, Library, ClipboardCheck
+    ClipboardList, AlertTriangle, Search, HeartPulse, Library, BookOpen
 } from 'lucide-react';
 import { usePatient } from '../context/PatientContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -53,7 +53,7 @@ const CardiacTabContent = () => (
 
 const tabs = [
     { id: 'emergency',   label: 'Crisis',   labelJa: '救急',     icon: AlertTriangle, accent: 'red' },
-    { id: 'liver',       label: 'Liver',     labelJa: '肝移植',   icon: ClipboardCheck, accent: 'teal' },
+    { id: 'liver',       label: 'Liver',     labelJa: '肝移植',   icon: BookOpen, accent: 'teal' },
     { id: 'fluids',      label: 'Fluids',   labelJa: '輸液',     icon: Droplet,       accent: 'teal' },
     { id: 'airway',      label: 'Airway',   labelJa: '気道',     icon: Stethoscope,   accent: 'sky' },
     { id: 'sedation',    label: 'Sedation', labelJa: '鎮静',     icon: Brain,         accent: 'indigo' },
@@ -138,7 +138,7 @@ const Layout = () => {
             case 'emergency': return <EmergencyCard key={target?.visit} initialView={target?.section}
                 onLearn={() => navigate({tab:'rotem', from:'emergency'})} onLiver={() => navigate({tab:'liver'})}
                 navigateToSpecialty={navigateToSpecialty} />;
-            case 'liver': return <LiverCard key={target?.visit} page={session.records.liverPage || 'call'}
+            case 'liver': return <LiverCard visit={target?.visit} page={session.records.liverPage || 'call'}
                 go={section => navigate({tab:'liver', section})} onLearn={() => navigate({tab:'rotem', from:'liver'})}/>;
             case 'rotem': return <>
                 <button className="min-h-11 font-bold text-teal-700 dark:text-teal-300" onClick={() => navigate({tab:target.from || 'liver'})}>
@@ -190,7 +190,6 @@ const Layout = () => {
                         <div
                             className="flex items-center gap-2 cursor-pointer select-none"
                             onClick={handleBrandTap}
-                            title={t('Triple-tap to toggle language', '三段階タップで言語切替')}
                         >
                             <div className="bg-teal-500/10 text-teal-600 dark:text-teal-400 p-1.5 rounded-lg">
                                 <Baby size={20} />
@@ -201,7 +200,6 @@ const Layout = () => {
                                 </h1>
                                 <p title="Nationwide Children's 2021" className={`text-[10px] text-fg-muted ${mode === 'collapsed' ? 'whitespace-nowrap' : ''}`}>
                                     {mode === 'collapsed' ? 'NCH 2021' : "Nationwide Children's 2021"}
-                                    {lang === 'ja' && <span className="ml-2 px-1 rounded bg-teal-500/20 text-teal-700 dark:text-teal-300 font-bold">JA</span>}
                                 </p>
                             </div>
                         </div>

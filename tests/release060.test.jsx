@@ -17,7 +17,6 @@ const search = q => {
     fireEvent.click(screen.getByLabelText('search-mobile'));
     change(screen.getByPlaceholderText(/Search drugs, sections|薬剤・セクション/), q);
 };
-const checked = name => screen.getByRole('checkbox',{name});
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it.each(['Liver','Crisis'])('keeps phone controls stationary during %s use', tab => {
@@ -46,43 +45,64 @@ it('keeps room setup and guide discrepancies visible in both languages', () => {
     start(); click('Liver'); click(/^OR setup/);
     expect(screen.getByText(/Slide 9 shows 12 pumps/)).toBeVisible();
     expect(screen.getByText(/Rapid infuser/)).toBeVisible();
-    click('日本語'); expect(screen.getByText(/通常4＋シリンジ4/)).toBeVisible();
+    expect(screen.queryByRole('button',{name:'日本語'})).toBeNull();
+    expect(screen.queryByTitle(/Triple-tap/)).toBeNull();
+    const brand = screen.getByRole('heading',{level:1});
+    fireEvent.click(brand); fireEvent.click(brand);
+    expect(screen.getByText(/Slide 9 shows 12 pumps/)).toBeVisible();
+    fireEvent.click(brand);
+    expect(screen.getByText(/通常4＋シリンジ4/)).toBeVisible();
+    expect(screen.queryByRole('button',{name:'English'})).toBeNull();
     click('術中の流れ'); click(/5 · 無肝期/);
     expect(screen.getByText(/手順書は約30分、講義14は45〜60分/)).toBeVisible();
     expect(screen.getAllByText(/再灌流15分前/).length).toBeGreaterThan(0);
     expect(document.querySelector('main').textContent).not.toContain('BE >-5');
 });
-it('restores preparation with the same patient and drops checks even for an identical new case', () => {
-    const first = start(); click('Liver'); fireEvent.click(checked(/Blood Bank/));
-    click('Drugs & labs'); click(/^Labs/); fireEvent.click(checked(/Purple/));
-    click('Crisis'); click('Liver'); expect(checked(/Purple/)).toBeChecked();
-    first.unmount(); render(<App/>); expect(screen.getByText('Liver preparation checks saved')).toBeVisible();
-    click('Resume case'); expect(checked(/Purple/)).toBeChecked();
-    click(/All pending/); expect(screen.queryByText(/Blood Bank ·/)).toBeNull();
-    expect(screen.queryByText(/Purple ×/)).toBeNull();
-    change(screen.getByLabelText('weight in kg'),15);
+it('keeps all preparation topics readable without tasks, filters, or a case to resume', () => {
+    start(); click('Liver');
+    const guide = document.querySelector('main');
+    expect(screen.getByText('25391')).toBeVisible();
+    expect(screen.getByText('25599')).toBeVisible();
+    for(const group of liverGroups) {
+        if (group.id === 'infusions') click('Drugs & labs');
+        click(group.title[0]);
+        expect(guide.querySelector('input[type=checkbox]')).toBeNull();
+        expect(guide.textContent).not.toMatch(/All pending|Reset prep|Back to list|Preparation checks/);
+        for (const [,name] of group.items) expect(guide.textContent).toContain(name.split(' · 25')[0]);
+    }
+    expect(sessionStorage.getItem('ped_pearls_case_v1')).toBeNull();
+});
+function previousCase(liverPrep) {
+    sessionStorage.setItem('ped_pearls_case_v1', JSON.stringify({
+        patient:{age:4, ageUnit:'years',weight:15,gender:'male',isManualWeight:true,height:101,manualHeight:false,isPreemie:false},
+        records:{tracker:{entries:[]}, liverPrep, liverPage:'samples'}
+    }));
+    start();
+}
+it('keeps older preparation marks read-only and scoped to the original case', () => {
+    previousCase({bank:true,purple:false});
+    click('Resume case');
+    text('Previous version · saved preparation history');
+    expect(screen.getByText('Blood Bank · 25391')).toBeVisible();
+    expect(document.querySelector('main input[type=checkbox]')).toBeNull();
+    change(screen.getByLabelText('weight in kg'),16);
     expect(screen.getByText('Patient details changed')).toBeVisible();
-    click('New case'); click('Liver'); expect(checked(/Blood Bank/)).not.toBeChecked();
+    click('New case'); click('Liver');
+    expect(screen.queryByText(/saved preparation history/)).toBeNull();
     expect(sessionStorage.getItem('ped_pearls_case_v1')).toBeNull();
 });
 it('never treats corrupt preparation data as checked', () => {
-    const first=start(); click('Liver'); fireEvent.click(checked(/Blood Bank/));
-    first.unmount(); const key = 'ped_pearls_case_v1';
-    const stored = JSON.parse(sessionStorage.getItem(key));
-    stored.records.liverPrep.bank='false';
-    sessionStorage.setItem(key, JSON.stringify(stored)); render(<App/>);
+    previousCase({bank:'false'});
     expect(screen.queryByText('Resume case')).toBeNull();
-    click('Liver'); expect(checked(/Blood Bank/)).not.toBeChecked();
+    click('Liver'); expect(screen.queryByText(/saved preparation history/)).toBeNull();
 });
-it('reset is scoped to liver prep and leaves OR entries intact', () => {
+it('reading the guide leaves existing OR records intact without adding checks', () => {
     start(); change(screen.getByPlaceholderText('mL'),'123'); click('Add');
-    click('Liver'); fireEvent.click(checked(/Blood Bank/));
-    vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-    click('Reset prep'); expect(checked(/Blood Bank/)).toBeChecked();
-    click('Reset prep'); expect(checked(/Blood Bank/)).not.toBeChecked();
-    click('Fluids'); expect(screen.getByText('123 mL')).toBeVisible();
+    click('Liver'); click('OR setup'); click('Lines'); click('Fluids');
+    expect(screen.getByText('123 mL')).toBeVisible();
+    expect(JSON.parse(sessionStorage.getItem('ped_pearls_case_v1')).records.liverPrep).toBeUndefined();
 });
-it.each([['index call','Liver transplant · Index call','Blood Bank · 25391'], ['再灌流','肝移植・再灌流','新肝期 / 再灌流'],['採血管','肝移植・採血管','紫 10本']])('navigates directly for %s', (q,result,destination) => {
+it.each([['index call','Liver transplant · Index call','25391'], ['導入薬','肝移植・導入薬の1回量','導入薬の1回量'], ['再灌流','肝移植・再灌流','新肝期 / 再灌流'],['採血管','肝移植・採血管','紫 10本']])('navigates directly for %s', (q,result,destination) => {
     start(q==='index call'?'en':'ja'); search(q); text(result); expect(screen.getByText(destination)).toBeVisible();
 });
 it('opens every operative phase in order and explains the next transition', () => {
